@@ -25,17 +25,20 @@ pip install -e .
 ### Development Installation
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/twardoch/twat-hatch.git
    cd twat-hatch
    ```
 
-2. Run the development setup script:
+1. Run the development setup script:
+
    ```bash
    ./scripts/dev-setup.sh
    ```
 
 This will:
+
 - Install all dependencies
 - Set up pre-commit hooks
 - Create development environment
@@ -98,9 +101,9 @@ pip install twat-hatch
 ### Common Issues
 
 1. **Permission Errors**: Use `--user` flag or virtual environment
-2. **Git Not Found**: Install Git and ensure it's in PATH
-3. **Python Version**: Ensure Python 3.10+ is installed
-4. **Network Issues**: Check firewall/proxy settings
+1. **Git Not Found**: Install Git and ensure it's in PATH
+1. **Python Version**: Ensure Python 3.10+ is installed
+1. **Network Issues**: Check firewall/proxy settings
 
 ### Getting Help
 

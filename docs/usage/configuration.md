@@ -51,33 +51,33 @@ vcs = true
 
 ### `[project]`
 
-| Key | Type | Description |
-|---|---|---|
-| `packages` | list of str | Distribution names of packages to scaffold |
+| Key           | Type           | Description                                                    |
+| ------------- | -------------- | -------------------------------------------------------------- |
+| `packages`    | list of str    | Distribution names of packages to scaffold                     |
 | `plugin_host` | str (optional) | Host package name; triggers plugin theme for non-host packages |
-| `output_dir` | str | Where to write generated packages (default: `.`) |
+| `output_dir`  | str            | Where to write generated packages (default: `.`)               |
 
 ### `[author]`
 
-| Key | Type | Description |
-|---|---|---|
-| `name` | str | Author full name |
-| `email` | str | Author email |
-| `github_username` | str | GitHub username (used in URLs and workflows) |
+| Key               | Type | Description                                  |
+| ----------------- | ---- | -------------------------------------------- |
+| `name`            | str  | Author full name                             |
+| `email`           | str  | Author email                                 |
+| `github_username` | str  | GitHub username (used in URLs and workflows) |
 
 ### `[package]`
 
-| Key | Type | Description |
-|---|---|---|
-| `min_python` | str | Minimum Python version e.g. `"3.11"` |
-| `max_python` | str (optional) | Maximum Python version |
-| `license` | str | License identifier e.g. `"MIT"` |
-| `development_status` | str | PyPI trove classifier suffix e.g. `"4 - Beta"` |
+| Key                  | Type           | Description                                    |
+| -------------------- | -------------- | ---------------------------------------------- |
+| `min_python`         | str            | Minimum Python version e.g. `"3.11"`           |
+| `max_python`         | str (optional) | Maximum Python version                         |
+| `license`            | str            | License identifier e.g. `"MIT"`                |
+| `development_status` | str            | PyPI trove classifier suffix e.g. `"4 - Beta"` |
 
 ### `[features]`
 
-| Key | Default | Description |
-|---|---|---|
-| `vcs` | `true` | Run `git init` and make an initial commit |
-| `mkdocs` | `false` | Apply MkDocs Material theme template |
-| `github_actions` | `true` | Include `.github/workflows/` in scaffold |
+| Key              | Default | Description                               |
+| ---------------- | ------- | ----------------------------------------- |
+| `vcs`            | `true`  | Run `git init` and make an initial commit |
+| `mkdocs`         | `false` | Apply MkDocs Material theme template      |
+| `github_actions` | `true`  | Include `.github/workflows/` in scaffold  |

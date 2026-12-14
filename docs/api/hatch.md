@@ -1,8 +1,8 @@
 # hatch — PackageInitializer
 
 ::: twat_hatch.hatch
-    options:
-      members:
-        - PackageInitializer
-        - PackageConfig
-        - TemplateEngine
+options:
+members:
+\- PackageInitializer
+\- PackageConfig
+\- TemplateEngine

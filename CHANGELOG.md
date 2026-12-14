@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
 - **Docs**: MkDocs Material site (`mkdocs.yml` + `docs/`) explaining scaffolding
   workflow, configuration reference, theme system, and auto-generated API docs
 - **Types**: `py.typed` PEP 561 marker so downstream packages see fully typed stubs
@@ -26,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Documentation**: Enhanced installation and development documentation
 
 ### Changed
+
 - **`requires_python(max_ver)`**: now returns `">=3.10, <3.13"` style strings
   (space after comma; upper bound is `max_ver.minor + 1` so `max_ver` is
   inclusive) instead of the previous `">=3.10,<3.12"` form
@@ -42,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CI**: Multiplatform testing on Ubuntu, Windows, and macOS with Python 3.10-3.12
 
 ### Fixed
+
 - **Versioning**: Improved git-tag-based semversioning with fallback version
 - **Build**: Fixed package metadata and build artifact generation
 - **Security**: Added security scanning and vulnerability checks
@@ -49,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [v2.7.6] - 2025-03-07
 
 ### Changed
+
 - **Refactor(PyVer)**: Streamlined `PyVer.parse()` logic in `src/twat_hatch/utils.py`. Removed handling for space-separated suffixes (e.g., "3.10 Final") and eliminated redundant internal validation for minor version numbers. Parsing is now stricter, relying on `__post_init__` for validation.
 - **Refactor(.gitignore)**: Simplified the `.gitignore` file to be more focused on Python projects. Removed numerous patterns irrelevant to Python development, while ensuring essential ignores for Python artifacts, OS files, IDE directories, and project-specific generated files (`__version__.py`, `llms.txt`, `REPO_CONTENT.txt`, `CLEANUP.txt`) are present.
 - **Refactor(Templates)**: Reviewed and refined comments within the `src/twat_hatch/themes/default/pyproject.toml.j2` template. Removed overly verbose, redundant, or prescriptive comments, particularly regarding dependency versioning. Corrected minor typos and added brief clarifications for less obvious configurations to enhance understanding.

@@ -5,8 +5,8 @@ This document contains the GitHub Actions workflow configurations that need to b
 ## Setup Instructions
 
 1. Create `.github/workflows/` directory in your repository
-2. Create the following workflow files with the content provided below
-3. Configure required secrets in GitHub repository settings
+1. Create the following workflow files with the content provided below
+1. Configure required secrets in GitHub repository settings
 
 ## Required Secrets
 
@@ -369,6 +369,7 @@ jobs:
 ## Features
 
 ### Test Workflow
+
 - **Multi-platform testing**: Ubuntu, Windows, macOS
 - **Python version matrix**: 3.10, 3.11, 3.12
 - **Comprehensive checks**: Linting, type checking, unit tests
@@ -376,13 +377,15 @@ jobs:
 - **Coverage reporting**: Codecov integration
 
 ### Release Workflow
-- **Automated releases**: Triggered by git tags (v*)
+
+- **Automated releases**: Triggered by git tags (v\*)
 - **Multi-platform builds**: Artifacts for all platforms
 - **PyPI publishing**: Automated package publishing
 - **GitHub releases**: Automatic release creation with notes
 - **Binary artifacts**: Generated and attached to releases
 
 ### Dependencies Workflow
+
 - **Weekly security scans**: Automated vulnerability checks
 - **Dependency monitoring**: Alerts for outdated packages
 - **Issue creation**: Automated GitHub issues for updates
@@ -390,7 +393,7 @@ jobs:
 ## Usage
 
 1. **For testing**: Push to main/develop branches or create pull requests
-2. **For releases**: Create and push git tags (e.g., `git tag v1.2.3 && git push origin v1.2.3`)
-3. **For security**: Runs automatically weekly or can be triggered manually
+1. **For releases**: Create and push git tags (e.g., `git tag v1.2.3 && git push origin v1.2.3`)
+1. **For security**: Runs automatically weekly or can be triggered manually
 
 All workflows are designed to work with the existing local scripts and build system.

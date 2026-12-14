@@ -49,10 +49,10 @@ twat-hatch create
 
 ## Commands
 
-| Command | Description |
-|---|---|
-| `twat-hatch init` | Write `twat-hatch.toml` (interactive or from flags) |
-| `twat-hatch plugin-init` | Like `init` but defaults to plugin package type |
-| `twat-hatch create` | Render templates from `twat-hatch.toml` |
-| `twat-hatch config show` | Print an example config for a given package type |
-| `twat-hatch version` | Print the installed version |
+| Command                  | Description                                         |
+| ------------------------ | --------------------------------------------------- |
+| `twat-hatch init`        | Write `twat-hatch.toml` (interactive or from flags) |
+| `twat-hatch plugin-init` | Like `init` but defaults to plugin package type     |
+| `twat-hatch create`      | Render templates from `twat-hatch.toml`             |
+| `twat-hatch config show` | Print an example config for a given package type    |
+| `twat-hatch version`     | Print the installed version                         |

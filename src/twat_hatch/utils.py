@@ -225,7 +225,7 @@ class PyVer:
             return cls(major=3, minor=10)
 
         if isinstance(version, float):
-            msg = "Python version must be specified as comma-separated integers. " 'Use: "3,10" NOT "3.10"'
+            msg = 'Python version must be specified as comma-separated integers. Use: "3,10" NOT "3.10"'
             raise ValueError(msg)
 
         if isinstance(version, tuple):

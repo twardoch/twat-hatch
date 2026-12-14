@@ -2,8 +2,6 @@
 this_file: LOG.md
 ---
 
-
-
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -14,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [v2.7.6] - 2025-03-07
 
 ### Changed
+
 - Streamlined `PyVer.parse()` logic in `src/twat_hatch/utils.py` for stricter and simpler Python version string parsing.
 - Simplified `.gitignore` to be more focused on Python projects, removing many irrelevant patterns.
 - Reviewed and refined comments in the `pyproject.toml.j2` template (`src/twat_hatch/themes/default/pyproject.toml.j2`) for clarity and conciseness, removing prescriptive versioning advice.
@@ -54,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed package template directory structure
-- Updated gitignore to exclude _private directory
+- Updated gitignore to exclude \_private directory
 
 ## [v1.6.2] - 2025-02-06
 
@@ -122,17 +121,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Basic functionality
 - Project structure and core files
 
-[v2.7.6]: https://github.com/twardoch/twat-hatch/compare/v2.7.5...v2.7.6
-[v1.7.5]: https://github.com/twardoch/twat-hatch/compare/v1.7.3...v1.7.5
-[v1.7.3]: https://github.com/twardoch/twat-hatch/compare/v1.7.0...v1.7.3
-[v1.7.0]: https://github.com/twardoch/twat-hatch/compare/v1.6.2...v1.7.0
-[v1.6.2]: https://github.com/twardoch/twat-hatch/compare/v1.6.1...v1.6.2
-[v1.6.1]: https://github.com/twardoch/twat-hatch/compare/v1.6.0...v1.6.1
-[v1.6.0]: https://github.com/twardoch/twat-hatch/compare/v1.2.0...v1.6.0
-[v1.2.0]: https://github.com/twardoch/twat-hatch/compare/v1.1.1...v1.2.0
-[v1.1.1]: https://github.com/twardoch/twat-hatch/compare/v1.1.0...v1.1.1
-[v1.1.0]: https://github.com/twardoch/twat-hatch/compare/v1.0.2...v1.1.0
-[v1.0.2]: https://github.com/twardoch/twat-hatch/compare/v1.0.1...v1.0.2
-[v1.0.1]: https://github.com/twardoch/twat-hatch/compare/v1.0.0...v1.0.1
+[v0.1.0]: https://github.com/twardoch/twat-hatch/releases/tag/v0.1.0
 [v1.0.0]: https://github.com/twardoch/twat-hatch/compare/v0.1.0...v1.0.0
-[v0.1.0]: https://github.com/twardoch/twat-hatch/releases/tag/v0.1.0 
+[v1.0.1]: https://github.com/twardoch/twat-hatch/compare/v1.0.0...v1.0.1
+[v1.0.2]: https://github.com/twardoch/twat-hatch/compare/v1.0.1...v1.0.2
+[v1.1.0]: https://github.com/twardoch/twat-hatch/compare/v1.0.2...v1.1.0
+[v1.1.1]: https://github.com/twardoch/twat-hatch/compare/v1.1.0...v1.1.1
+[v1.2.0]: https://github.com/twardoch/twat-hatch/compare/v1.1.1...v1.2.0
+[v1.6.0]: https://github.com/twardoch/twat-hatch/compare/v1.2.0...v1.6.0
+[v1.6.1]: https://github.com/twardoch/twat-hatch/compare/v1.6.0...v1.6.1
+[v1.6.2]: https://github.com/twardoch/twat-hatch/compare/v1.6.1...v1.6.2
+[v1.7.0]: https://github.com/twardoch/twat-hatch/compare/v1.6.2...v1.7.0
+[v1.7.3]: https://github.com/twardoch/twat-hatch/compare/v1.7.0...v1.7.3
+[v1.7.5]: https://github.com/twardoch/twat-hatch/compare/v1.7.3...v1.7.5
+[v2.7.6]: https://github.com/twardoch/twat-hatch/compare/v2.7.5...v2.7.6

@@ -38,15 +38,15 @@ twat-hatch create
 
 Every scaffold includes (via the `default` theme):
 
-| File | Purpose |
-|---|---|
-| `pyproject.toml` | hatchling + hatch-vcs build config |
-| `src/<pkg>/__init__.py` | Public API module |
-| `src/<pkg>/__version__.py` | Auto-generated version (hatch-vcs) |
-| `tests/test_package.py` | Minimal smoke test |
-| `.github/workflows/push.yml` | CI: lint + test matrix |
-| `.github/workflows/release.yml` | CD: publish to PyPI on tag |
-| `.pre-commit-config.yaml` | ruff + mypy hooks |
-| `README.md` | Starter readme |
-| `LICENSE` | MIT (or chosen license) |
-| `CLAUDE.md` / `AGENT.md` | AI assistant context files |
+| File                            | Purpose                            |
+| ------------------------------- | ---------------------------------- |
+| `pyproject.toml`                | hatchling + hatch-vcs build config |
+| `src/<pkg>/__init__.py`         | Public API module                  |
+| `src/<pkg>/__version__.py`      | Auto-generated version (hatch-vcs) |
+| `tests/test_package.py`         | Minimal smoke test                 |
+| `.github/workflows/push.yml`    | CI: lint + test matrix             |
+| `.github/workflows/release.yml` | CD: publish to PyPI on tag         |
+| `.pre-commit-config.yaml`       | ruff + mypy hooks                  |
+| `README.md`                     | Starter readme                     |
+| `LICENSE`                       | MIT (or chosen license)            |
+| `CLAUDE.md` / `AGENT.md`        | AI assistant context files         |
