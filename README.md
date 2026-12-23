@@ -41,7 +41,8 @@ uv pip install twat-hatch
 
 ## How to Use `twat-hatch`
 
-`twat-hatch` primarily operates through its command-line interface (CLI).
+Use full option names such as `--name`. The launcher rejects unknown or repeated options
+before running a command. Use `--help` to preview a command without writing files.
 
 ### 1. Initialize Configuration (`twat-hatch init`)
 
@@ -71,10 +72,12 @@ This will create a `twat-hatch.toml` file in your current directory.
 You can also provide all configuration values as command-line options. For example:
 
 ```bash
-twat-hatch init --name "my-cool-package" --author-name "Your Name" --author-email "you@example.com" --min-python 3,12 --license-str "MIT"
+twat-hatch init --name "my-cool-package" --author-name "Your Name" \
+  --author-email "you@example.com" --min-python 3,12 --license-str "MIT" --use-vcs=false
 ```
 
-This is useful for scripting or when you already know your desired configuration.
+Here `--use-vcs=false` disables Git initialization. Boolean options accept `true` or
+`false` in any case. A bare flag such as `--use-vcs` enables the option.
 
 **Specify Package Type:**
 
@@ -221,7 +224,7 @@ This section provides a more detailed look into how `twat-hatch` works internall
 - **`PackageConfig` (`src/twat_hatch/hatch.py`):** A Pydantic model that defines the structure of the `twat-hatch.toml` configuration file. It's responsible for loading, validating, and providing type-safe access to configuration parameters.
 - **`TemplateEngine` (`src/twat_hatch/hatch.py`):** Manages the Jinja2 templating environment. It loads templates from the `src/twat_hatch/themes/` directory and renders them with the context derived from `PackageConfig`.
 - **`ConfigurationGenerator` (`src/twat_hatch/config.py`):** Responsible for generating the content of a `twat-hatch.toml` file, either for display (via `config show`) or for the `init` command when not using interactive prompts directly. It uses Jinja2 templates (`*.toml.j2`) for this.
-- **CLI (`src/twat_hatch/__main__.py`):** The command-line interface is built using the `fire` library, which maps Python functions to CLI commands (`init`, `config`, `create`).
+- **CLI (`src/twat_hatch/__main__.py`):** The shared `twat.common.cli.run_cli` launcher dispatches `init`, `plugin-init`, `config`, `create` and `version`.
 
 **Configuration (`twat-hatch.toml`):**
 

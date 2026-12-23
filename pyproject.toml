@@ -66,8 +66,7 @@ classifiers = [
 # -------------------
 # External packages required for the project to function
 dependencies = [
-  "twat>=1.8.1",                           # Main twat package
-  "fire>=0.5.0",                           # CLI framework
+  "twat>=3.0.0",                           # Main twat package
   "pydantic>=2.10.6",                      # Data validation using Python type annotations
   "rich>=13.0.0",                          # Console output and prompts
   "jinja2>=3.1.5",                         # Template engine for Python
@@ -139,7 +138,7 @@ docs = [
   "mkdocs-material>=9.5.0",
   "mkdocstrings[python]>=0.27.0",
 ]
-all = ["twat>=1.8.1"]
+all = ["twat>=3.0.0"]
 
 # Default development environment configuration
 [tool.hatch.envs.default]

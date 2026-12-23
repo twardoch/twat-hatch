@@ -1,12 +1,11 @@
 # this_file: src/twat_hatch/__main__.py
-"""Fire CLI entry point for twat-hatch."""
+"""CLI entry point for twat-hatch."""
 
 from __future__ import annotations
 
 import sys
-from typing import Any
 
-import fire
+from twat.common.cli import run_cli
 
 
 def _version() -> str:
@@ -295,33 +294,33 @@ COMMANDS: dict[str, object] = {
 
 def main() -> None:
     """Main entry point for twat-hatch."""
-    fire.Fire(COMMANDS, name="twat-hatch")
+    run_cli(COMMANDS, name="twat-hatch")
 
 
 # Per-leaf dashed-entry helpers (one per leaf)
 def cmd_version() -> None:
     """Entry point for twat-hatch-version."""
-    fire.Fire(_version, name="twat-hatch-version")
+    run_cli(_version, name="twat-hatch-version")
 
 
 def cmd_init() -> None:
     """Entry point for twat-hatch-init."""
-    fire.Fire(_init, name="twat-hatch-init")
+    run_cli(_init, name="twat-hatch-init")
 
 
 def cmd_plugin_init() -> None:
     """Entry point for twat-hatch-plugin-init."""
-    fire.Fire(_plugin_init, name="twat-hatch-plugin-init")
+    run_cli(_plugin_init, name="twat-hatch-plugin-init")
 
 
 def cmd_create() -> None:
     """Entry point for twat-hatch-create."""
-    fire.Fire(_create, name="twat-hatch-create")
+    run_cli(_create, name="twat-hatch-create")
 
 
 def cmd_config() -> None:
     """Entry point for twat-hatch-config."""
-    fire.Fire(_config, name="twat-hatch-config")
+    run_cli(_config, name="twat-hatch-config")
 
 
 if __name__ == "__main__":

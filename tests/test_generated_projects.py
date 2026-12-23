@@ -135,6 +135,14 @@ def test_write_config_when_file_exists_then_refuses_without_overwrite(tmp_path: 
     assert "packages" in output.read_text()
 
 
+def test_write_config_refuses_dangling_symlink(tmp_path: Path) -> None:
+    output = tmp_path / "config.toml"
+    output.symlink_to("missing")
+    with pytest.raises(FileExistsError):
+        ConfigurationGenerator().write_config("package", output, overwrite=True)
+    assert not output.exists()
+
+
 @pytest.mark.parametrize("role", list(_ROLES))
 def test_generate_when_options_given_then_project_keeps_them(role: str, tmp_path: Path) -> None:
     project = _generate(role, tmp_path, license="Apache-2.0", development_status="3 - Alpha", use_mkdocs=True)
@@ -186,7 +194,8 @@ def test_create_refuses_config_alias_before_rendering(tmp_path: Path, alias: str
     elif alias != "direct":
         dest.hardlink_to(config)
 
-    with pytest.raises(ValueError, match="config"):
+    error, message = (FileExistsError, "dangling symlink") if alias == "dangling" else (ValueError, "also an input")
+    with pytest.raises(error, match=message):
         PackageInitializer(config_path=config, base_dir=tmp_path).initialize_all(overwrite=True)
     assert config.read_bytes() == original
     assert not (project / "README.md").exists()
@@ -213,7 +222,7 @@ def test_apply_theme_rechecks_alias_after_render(tmp_path: Path, monkeypatch: py
         return render(template, context)
 
     monkeypatch.setattr(engine, "render_template", link_during_render)
-    with pytest.raises(ValueError, match="config"):
+    with pytest.raises(ValueError, match="also an input"):
         engine.apply_theme(
             "mkdocs", tmp_path, {"name": "demo", "import_name": "demo"}, overwrite=True, config_path=config
         )

@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- All entry points use the `twat>=3.0.0` launcher. Names and paths stay text.
+  Use full option names instead of one-letter shortcuts. Unknown or repeated options
+  and boolean values other than `true` or `false` (case-insensitive) exit with status 2
+  before execution. Help goes to stdout and never runs the command.
+- Configuration and rendered files use the host's staged writes. Dangling output
+  symlinks are refused even with `--overwrite`.
 - Python 3.12 or newer is required, by `twat-hatch` and by the projects it generates.
   Lower `min_python` values are rejected.
 - `twat hatch` runs the same CLI as `twat-hatch`.

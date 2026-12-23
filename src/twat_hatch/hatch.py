@@ -12,18 +12,11 @@ import tomllib
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from pydantic import BaseModel, Field
 from rich.console import Console
+from twat.common.files import atomic_output, check_output
 
 from twat_hatch.utils import PyVer
 
 console = Console()
-
-
-def _check_config_alias(output: Path, config: Path | None) -> None:
-    if config and (
-        output.resolve(strict=False) == config.resolve(strict=False) or (output.exists() and output.samefile(config))
-    ):
-        msg = f"Output {output} is the input configuration"
-        raise ValueError(msg)
 
 
 class TemplateEngine:
@@ -103,19 +96,15 @@ class TemplateEngine:
         for theme in [theme_name] if isinstance(theme_name, str) else theme_name:
             files.update(self._theme_files(theme, context))
 
+        inputs = config_path or ()
         for relative in files:
-            output_path = target_dir / relative
-            _check_config_alias(output_path, config_path)
-            if output_path.exists() and overwrite is not True:
-                raise FileExistsError(output_path)
+            check_output(target_dir / relative, inputs, overwrite=overwrite)
 
         for relative, template in files.items():
             output_path = target_dir / relative
             content = self.render_template(template, context)
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            _check_config_alias(output_path, config_path)
-            with output_path.open("w" if overwrite is True else "x", encoding="utf-8") as stream:
-                stream.write(content)
+            with atomic_output(output_path, inputs=inputs, overwrite=overwrite) as temp:
+                temp.write_text(content, encoding="utf-8")
             console.print(f"Created: [cyan]{output_path}[/]")
 
 
@@ -347,19 +336,6 @@ class PackageInitializer:
         )
         console.print(f"[green]Linked GitHub repo: {full_repo}[/]")
 
-    def _create_version_file(self, pkg_path: Path, import_name: str) -> None:
-        """Create empty __version__.py file in package source directory.
-
-        Args:
-            pkg_path: Base package directory
-            import_name: Python import name for the package
-        """
-        version_file = pkg_path / "src" / import_name / "__version__.py"
-        version_file.parent.mkdir(parents=True, exist_ok=True)
-        _check_config_alias(version_file, self.config_path)
-        version_file.touch()
-        console.print(f"[green]Created version file: {version_file}[/]")
-
     def _get_context(self, name: str) -> dict[str, Any]:
         """Get template context for package.
 
@@ -457,7 +433,7 @@ class PackageInitializer:
             raise FileExistsError(msg)
 
         version_file = pkg_path / "src" / import_name / "__version__.py"
-        _check_config_alias(version_file, self.config_path)
+        check_output(version_file, self.config_path or (), overwrite=overwrite)
 
         role = "package"
         if host := context.get("plugin_host"):
@@ -466,7 +442,10 @@ class PackageInitializer:
         if context["use_mkdocs"]:
             themes.append("mkdocs")
         self.template_engine.apply_theme(themes, pkg_path, context, overwrite=overwrite, config_path=self.config_path)
-        self._create_version_file(pkg_path, import_name)
+        version_file.parent.mkdir(parents=True, exist_ok=True)
+        check_output(version_file, self.config_path or (), overwrite=overwrite)
+        version_file.touch(exist_ok=overwrite is True)
+        console.print(f"[green]Created version file: {version_file}[/]")
 
         # Initialize Git repository if requested
         if context["use_vcs"]:

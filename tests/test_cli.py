@@ -1,66 +1,47 @@
 # this_file: tests/test_cli.py
-"""Tests for twat-hatch Fire CLI entry points."""
-
-from __future__ import annotations
+"""Tests for twat-hatch CLI entry points."""
 
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from twat_hatch.__main__ import cmd_init
 
 
-def run(args: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, "-m", "twat_hatch", *args],
-        capture_output=True,
-        text=True,
-    )
+def run(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([sys.executable, "-m", "twat_hatch", *args], capture_output=True, text=True)
 
 
-def _help_output(result: subprocess.CompletedProcess[str]) -> str:
-    """Fire writes help to stderr; fall back to stdout."""
-    return result.stderr or result.stdout
-
-
-def test_help_exits_zero():
-    """twat-hatch --help exits 0 and prints a command listing."""
-    result = run(["--help"])
+@pytest.mark.parametrize("command", [(), ("init",), ("plugin-init",), ("create",), ("config",)])
+def test_help_exits_zero(command: tuple[str, ...]) -> None:
+    result = run(*command, "--help")
     assert result.returncode == 0
-    assert _help_output(result)
+    assert "twat-hatch" in result.stdout
 
 
-def test_version_leaf():
-    """twat-hatch version prints a semver string."""
-    result = run(["version"])
+def test_version_leaf() -> None:
+    result = run("version")
     assert result.returncode == 0
-    # Fire prints return value to stdout
-    version = (result.stdout or result.stderr).strip()
-    assert version, "version output must not be empty"
-    parts = version.split(".")
-    assert len(parts) >= 2, f"Expected semver, got: {version!r}"
+    assert len(result.stdout.strip().split(".")) >= 2
 
 
-def test_init_help():
-    """twat-hatch init --help exits 0."""
-    result = run(["init", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
+def test_init_preserves_numeric_path_and_false(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["twat-hatch-init", "--output", "2024_01", "--name", "demo", "--use-vcs=false"])
+    cmd_init()
+    assert tomllib.loads(Path("2024_01").read_text())["features"]["vcs"] is False
 
 
-def test_plugin_init_help():
-    """twat-hatch plugin-init --help exits 0."""
-    result = run(["plugin-init", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
-
-
-def test_create_help():
-    """twat-hatch create --help exits 0."""
-    result = run(["create", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
-
-
-def test_config_help():
-    """twat-hatch config --help exits 0."""
-    result = run(["config", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
+@pytest.mark.parametrize(("option", "status"), [("--unknown", 2), ("-n", 2), ("--overwrite=yes", 2), ("--help", 0)])
+def test_init_does_not_write(tmp_path: Path, option: str, status: int) -> None:
+    output = tmp_path / "demo.toml"
+    result = run("init", "--output", str(output), "--name", "demo", option)
+    assert not output.exists()
+    assert result.returncode == status
+    if status:
+        assert option.partition("=")[0] in result.stderr
+    else:
+        assert "twat-hatch init" in result.stdout

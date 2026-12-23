@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from twat.common.files import atomic_output
 
 from twat_hatch.utils import PyVer
 
@@ -143,11 +144,6 @@ class ConfigurationGenerator:
             output_path: Where to write the configuration file
             **kwargs: Optional pre-defined values
         """
-        output_file = Path(output_path)
         content = self.generate_config(package_type, **kwargs)
-        try:
-            with output_file.open("w" if overwrite is True else "x", encoding="utf-8") as stream:
-                stream.write(content)
-        except FileExistsError as exc:
-            msg = f"{output_file} exists; pass overwrite=True to replace it"
-            raise FileExistsError(msg) from exc
+        with atomic_output(output_path, overwrite=overwrite) as temp:
+            temp.write_text(content, encoding="utf-8")
