@@ -71,7 +71,7 @@ This will create a `twat-hatch.toml` file in your current directory.
 You can also provide all configuration values as command-line options. For example:
 
 ```bash
-twat-hatch init --name "my-cool-package" --author-name "Your Name" --author-email "you@example.com" --min-python 3,12 --license "MIT"
+twat-hatch init --name "my-cool-package" --author-name "Your Name" --author-email "you@example.com" --min-python 3,12 --license-str "MIT"
 ```
 
 This is useful for scripting or when you already know your desired configuration.
@@ -108,13 +108,18 @@ By default, it looks for `twat-hatch.toml` in the current directory. You can spe
 twat-hatch create --config-path "path/to/my-config.toml"
 ```
 
+Neither `init` nor `create` replaces anything: an existing configuration file, or a
+project directory that is not empty, is refused unless you pass `--overwrite`.
+
+With `vcs` on (the default) and a GitHub username set, `create` also runs
+`gh repo create --public --push`. Pass `--use-vcs false` to `init` to avoid that.
+
 This command will:
 
 - Read the configuration.
 - Generate the directory structure for each package specified.
 - Populate files based on templates (e.g., `pyproject.toml`, `__init__.py`, `README.md`).
-- Initialize a Git repository and make an initial commit (if `use_vcs` is enabled).
-- Optionally set up MkDocs.
+- Initialize a Git repository and make an initial commit (if `features.vcs` is enabled).
 
 Your new Python project(s) will be ready in the specified output directory!
 
@@ -141,12 +146,12 @@ email = "dev@example.com"
 github_username = "devteam"
 
 [package]
-min_python = "3.9"
+min_python = "3.12"
 license = "Apache-2.0"
 development_status = "3 - Alpha"
 
 [features]
-use_vcs = false
+vcs = false
 """
 Path("my_prog_config.toml").write_text(config_content)
 
@@ -187,7 +192,7 @@ config_str = generator.generate_config(
     github_username="aicoder",
     min_python="3.12",
     license="BSD-3-Clause",
-    use_mkdocs=True
+    use_vcs=False
 )
 
 # You can then write this string to a file
@@ -214,7 +219,6 @@ This section provides a more detailed look into how `twat-hatch` works internall
 - **`PackageConfig` (`src/twat_hatch/hatch.py`):** A Pydantic model that defines the structure of the `twat-hatch.toml` configuration file. It's responsible for loading, validating, and providing type-safe access to configuration parameters.
 - **`TemplateEngine` (`src/twat_hatch/hatch.py`):** Manages the Jinja2 templating environment. It loads templates from the `src/twat_hatch/themes/` directory and renders them with the context derived from `PackageConfig`.
 - **`ConfigurationGenerator` (`src/twat_hatch/config.py`):** Responsible for generating the content of a `twat-hatch.toml` file, either for display (via `config show`) or for the `init` command when not using interactive prompts directly. It uses Jinja2 templates (`*.toml.j2`) for this.
-- **`ConfigurationPrompts` (`src/twat_hatch/__main__.py`):** Handles the interactive command-line prompts when `twat-hatch init` is run. It uses the `rich` library for a better user experience.
 - **CLI (`src/twat_hatch/__main__.py`):** The command-line interface is built using the `fire` library, which maps Python functions to CLI commands (`init`, `config`, `create`).
 
 **Configuration (`twat-hatch.toml`):**
@@ -228,7 +232,7 @@ This TOML file is the heart of your project definition. It's parsed by `PackageC
 - `[author]`:
   - `name`, `email`, `github_username`: Information used in `pyproject.toml` and other generated files.
 - `[package]`:
-  - `min_python`: Minimum Python version (e.g., "3.8").
+  - `min_python`: Minimum Python version, `"3.12"` or newer.
   - `max_python` (optional): Maximum Python version (e.g., "3.13").
   - `license`: SPDX license identifier (e.g., "MIT", "Apache-2.0").
   - `development_status`: PyPI classifier for development status (e.g., "4 - Beta").
@@ -237,7 +241,7 @@ This TOML file is the heart of your project definition. It's parsed by `PackageC
   - `plugin_dependencies`: Additional dependencies specifically for plugin packages.
   - `dev_dependencies`: Dependencies for the development environment (e.g., `pytest`, `ruff`). In `twat-hatch.toml`, this corresponds to `[development.additional_dependencies]` in the example template, but `PackageConfig` maps it from `development_data.get("additional_dependencies", [])`. For clarity in this README, it's referred to as `dev_dependencies` as it's a common term and matches the `PackageConfig` field.
 - `[features]`:
-  - `mkdocs`: Boolean, enables MkDocs setup.
+  - `mkdocs`: Boolean. No MkDocs theme ships yet, so leave it `false`.
   - `semver`: Boolean, for semantic versioning (primarily influences initial versioning "0.1.0"; ongoing versioning is VCS-based via `hatch-vcs`).
   - `vcs`: Boolean, enables Git repository initialization.
 - `[tools]` (optional, in `twat-hatch.toml`):
@@ -254,8 +258,7 @@ This TOML file is the heart of your project definition. It's parsed by `PackageC
   - `package/`: Templates specific to standalone packages. Also, `package.toml.j2` is used by `ConfigurationGenerator` for generating `twat-hatch.toml` content for the `package` type.
   - `plugin/`: Templates specific to plugin packages. Defines entry points in `pyproject.toml` to register with the host. Also, `plugin.toml.j2` is used by `ConfigurationGenerator` for `plugin` type configurations.
   - `plugin_host/`: Templates specific to plugin host packages. Includes logic in `__init__.py` for plugin discovery. Also, `plugin_host.toml.j2` is used by `ConfigurationGenerator` for `plugin-host` type configurations.
-  - `mkdocs/`: Templates for setting up MkDocs documentation (if `features.mkdocs` is true).
-- **Layering (during `twat-hatch create`):** Themes are applied in a specific order. The `default` theme is always applied first. Then, the specific package type theme (`package`, `plugin`, or `plugin_host`) is applied. Finally, optional feature themes like `mkdocs` are applied. This allows for overriding and extending base templates.
+- **Layering (during `twat-hatch create`):** Themes are applied in a specific order. The `default` theme is always applied first. Then, the specific package type theme (`package`, `plugin`, or `plugin_host`) is applied. This allows for overriding and extending base templates.
 - **Context:** Templates are rendered with a context dictionary derived from `PackageConfig`. Key variables include `name` (distribution name), `import_name`, `author_name`, `license`, `python_version_info` (a dictionary with various Python version formats), etc. File and directory names containing `__package_name__` are renamed to the package's import name. Files starting with `hidden.` are renamed to have a leading dot (e.g., `hidden.gitignore` becomes `.gitignore`).
 
 **Package Types (generated by `twat-hatch create`):**

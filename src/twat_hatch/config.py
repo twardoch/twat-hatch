@@ -132,6 +132,8 @@ class ConfigurationGenerator:
         self,
         package_type: PackageType,
         output_path: Path | str,
+        *,
+        overwrite: bool = False,
         **kwargs: Any,
     ) -> None:
         """Generate and write configuration file.
@@ -141,6 +143,9 @@ class ConfigurationGenerator:
             output_path: Where to write the configuration file
             **kwargs: Optional pre-defined values
         """
-        content = self.generate_config(package_type, **kwargs)
         output_file = Path(output_path)
+        if output_file.exists() and not overwrite:
+            msg = f"{output_file} exists; pass overwrite=True to replace it"
+            raise FileExistsError(msg)
+        content = self.generate_config(package_type, **kwargs)
         output_file.write_text(content)

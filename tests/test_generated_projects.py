@@ -92,3 +92,44 @@ def test_generate_config_when_use_vcs_given_then_config_keeps_it(use_vcs: bool |
     config = ConfigurationGenerator().generate_config("package", name="demo", use_vcs=use_vcs)
 
     assert tomllib.loads(config)["features"]["vcs"] is expected
+
+
+def test_create_when_project_directory_has_files_then_refuses_without_overwrite(tmp_path: Path) -> None:
+    project = _generate("package", tmp_path)
+    (project / "README.md").write_text("mine")
+    config = tmp_path / "twat-hatch.toml"
+
+    with pytest.raises(FileExistsError):
+        PackageInitializer(config_path=config).initialize_all()
+    assert (project / "README.md").read_text() == "mine"
+
+    PackageInitializer(config_path=config).initialize_all(overwrite=True)
+    assert (project / "README.md").read_text() != "mine"
+
+
+@pytest.mark.parametrize("command", ["init", "plugin-init"])
+def test_init_when_config_exists_then_refuses_without_overwrite(
+    command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    output = tmp_path / "twat-hatch.toml"
+    output.write_text("mine")
+    argv = ["twat-hatch", command, "--output", str(output), "--name", "demo"]
+
+    monkeypatch.setattr("sys.argv", argv)
+    with pytest.raises(SystemExit):
+        twat_hatch.main()
+    assert output.read_text() == "mine"
+
+    monkeypatch.setattr("sys.argv", [*argv, "--overwrite"])
+    twat_hatch.main()
+    assert tomllib.loads(output.read_text())["project"]["packages"] == ["demo"]
+
+
+def test_write_config_when_file_exists_then_refuses_without_overwrite(tmp_path: Path) -> None:
+    output = tmp_path / "twat-hatch.toml"
+    output.write_text("mine")
+
+    with pytest.raises(FileExistsError):
+        ConfigurationGenerator().write_config("package", output)
+    ConfigurationGenerator().write_config("package", output, overwrite=True)
+    assert "packages" in output.read_text()

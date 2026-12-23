@@ -82,7 +82,6 @@ This document provides a comprehensive guide for developing, testing, and releas
 - Multiplatform builds
 - Automated PyPI publishing
 - GitHub release creation
-- Binary artifact generation
 
 ### `.github/workflows/dependencies.yml` (Manual Setup Required)
 
@@ -314,7 +313,6 @@ git push origin feature-branch
 
 ## Future Enhancements
 
-- Binary executable creation
 - Additional platform support
 - Performance optimizations
 - Enhanced security features

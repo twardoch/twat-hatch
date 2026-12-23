@@ -35,17 +35,20 @@ twat-hatch init
 # Generate files from the config
 twat-hatch create
 
-# Non-interactive (CI / scripted)
-twat-hatch init \
+# Non-interactive (CI / scripted); --overwrite replaces the file written above
+twat-hatch init --overwrite \
   --name my-package \
   --author-name "Jane Smith" \
   --author-email jane@example.com \
   --github-username janesmith \
   --min-python 3,12 \
-  --license MIT \
+  --license-str MIT \
   --development-status "4 - Beta"
 twat-hatch create
 ```
+
+With `vcs` on (the default) and a GitHub username set, `create` also runs
+`gh repo create --public --push`. Pass `--use-vcs false` to `init` to avoid that.
 
 ## Commands
 

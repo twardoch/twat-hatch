@@ -30,6 +30,7 @@ def _init(
     use_mkdocs: bool | None = None,
     use_vcs: bool | None = None,
     plugin_host: str | None = None,
+    overwrite: bool = False,
 ) -> None:
     """Initialize a new Python package configuration file.
 
@@ -49,6 +50,7 @@ def _init(
         development_status: PyPI development status classifier.
         use_mkdocs: Whether to use MkDocs for documentation.
         use_vcs: Whether to initialize a Git repository.
+        overwrite: Replace an existing configuration file.
         plugin_host: Host package name (for plugin packages only).
     """
     from pathlib import Path
@@ -154,6 +156,9 @@ def _init(
         )
 
         output_path = Path(output)
+        if output_path.exists() and not overwrite:
+            console.print(f"[red]Error: {output_path} exists; pass --overwrite to replace it[/]")
+            sys.exit(1)
         output_path.write_text(config)
         console.print(
             Panel(
@@ -184,6 +189,7 @@ def _plugin_init(
     development_status: str | None = None,
     use_mkdocs: bool | None = None,
     use_vcs: bool | None = None,
+    overwrite: bool = False,
 ) -> None:
     """Initialize a new plugin package configuration (shorthand for init --package-type plugin).
 
@@ -200,6 +206,7 @@ def _plugin_init(
         development_status: PyPI development status classifier.
         use_mkdocs: Whether to use MkDocs for documentation.
         use_vcs: Whether to initialize a Git repository.
+        overwrite: Replace an existing configuration file.
     """
     _init(
         package_type="plugin",
@@ -215,14 +222,16 @@ def _plugin_init(
         use_mkdocs=use_mkdocs,
         use_vcs=use_vcs,
         plugin_host=plugin_host,
+        overwrite=overwrite,
     )
 
 
-def _create(config_path: str | None = None) -> None:
+def _create(config_path: str | None = None, *, overwrite: bool = False) -> None:
     """Create packages from a twat-hatch.toml configuration file.
 
     Args:
         config_path: Path to configuration file (defaults to twat-hatch.toml).
+        overwrite: Replace files in project directories that are not empty.
     """
     from rich.console import Console
 
@@ -233,7 +242,7 @@ def _create(config_path: str | None = None) -> None:
         from twat_hatch.hatch import PackageInitializer
 
         initializer = PackageInitializer(config_path=config_path)
-        initializer.initialize_all()
+        initializer.initialize_all(overwrite=overwrite)
     except Exception as e:
         console.print(f"[red]Error creating packages: {e!s}[/]")
         sys.exit(1)

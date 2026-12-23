@@ -15,23 +15,27 @@ twat-hatch init --name my-package \
   --author-email you@example.com \
   --github-username yourusername \
   --min-python 3,12 \
-  --license MIT
+  --license-str MIT
 twat-hatch create
 ```
 
 This writes a `my_package/` directory beside the config file.
 
+With `vcs` on (the default) and a GitHub username set, `create` also runs
+`gh repo create --public --push`. Pass `--use-vcs false` to `init` to avoid that.
+
 ## 3. Scaffold a plugin + its host
 
 ```bash
-twat-hatch init \
-  --name "my-host my-host-awesome" \
-  --package-type plugin-host
-# then for each plugin:
-twat-hatch plugin-init \
+# the host
+twat-hatch init --output host.toml --name my-host --package-type plugin-host
+twat-hatch create --config-path host.toml
+
+# then each plugin
+twat-hatch plugin-init --output plugin.toml \
   --name my-host-awesome \
   --plugin-host my-host
-twat-hatch create
+twat-hatch create --config-path plugin.toml
 ```
 
 ## 4. What gets generated

@@ -386,7 +386,7 @@ class PackageInitializer:
 
         return context
 
-    def initialize_package(self, name: str) -> None:
+    def initialize_package(self, name: str, *, overwrite: bool = False) -> None:
         """Initialize a package with appropriate theme.
 
         Args:
@@ -400,6 +400,10 @@ class PackageInitializer:
         import_name = self._convert_name(name, to_import=True)
         context = self._get_context(name)  # Pass original name to get context
         pkg_path = self.out_dir / import_name
+        # Checked once per package: later themes deliberately replace files from `default`.
+        if not overwrite and pkg_path.is_dir() and any(pkg_path.iterdir()):
+            msg = f"{pkg_path} is not empty; pass --overwrite to replace its files"
+            raise FileExistsError(msg)
 
         # Create package source directory structure
         src_path = pkg_path / "src" / context["import_name"]
@@ -455,7 +459,7 @@ class PackageInitializer:
             if self.config.github_username:
                 self._create_github_repo(pkg_path, name)
 
-    def initialize_all(self) -> None:
+    def initialize_all(self, *, overwrite: bool = False) -> None:
         """Initialize all packages specified in config.
 
         The initialization order is:
@@ -468,9 +472,9 @@ class PackageInitializer:
 
         # Initialize plugin host first if specified AND included in packages
         if self.config.plugin_host and self.config.plugin_host in self.config.packages:
-            self.initialize_package(self.config.plugin_host)
+            self.initialize_package(self.config.plugin_host, overwrite=overwrite)
 
         # Initialize all other packages
         for name in self.config.packages:
             if name != self.config.plugin_host:
-                self.initialize_package(name)
+                self.initialize_package(name, overwrite=overwrite)

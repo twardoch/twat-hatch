@@ -44,16 +44,6 @@ This will:
 - Create development environment
 - Run initial tests
 
-### Binary Releases
-
-Pre-built binaries are available from the [GitHub Releases](https://github.com/twardoch/twat-hatch/releases) page for:
-
-- Linux (x86_64)
-- Windows (x86_64)
-- macOS (x86_64, arm64)
-
-Download the appropriate binary for your platform and place it in your PATH.
-
 ## Requirements
 
 - Python 3.12 or later
@@ -65,7 +55,7 @@ Download the appropriate binary for your platform and place it in your PATH.
 After installation, verify it works:
 
 ```bash
-twat-hatch --version
+twat-hatch version
 ```
 
 ## Platform-Specific Notes
