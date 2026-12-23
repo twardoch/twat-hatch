@@ -246,7 +246,7 @@ pip install -e .
 ### Universal Installer
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/twardoch/twat-hatch/main/install.sh | bash
+uv pip install twat-hatch
 ```
 
 ### Manual Installation
