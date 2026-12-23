@@ -28,7 +28,7 @@ class PyVer:
     """
 
     major: int = 3
-    minor: int = 10
+    minor: int = MIN_PYTHON[1]
     micro: int = 0
 
     def __post_init__(self) -> None:
@@ -184,6 +184,9 @@ class PyVer:
         """
         requires = f">={self}"
         if max_ver:
+            if max_ver.as_tuple() < self.as_tuple():
+                msg = f"Maximum Python version {max_ver} is below minimum {self}"
+                raise ValueError(msg)
             next_minor = max_ver.minor + 1
             requires += f", <{max_ver.major}.{next_minor:02d}"
         return requires

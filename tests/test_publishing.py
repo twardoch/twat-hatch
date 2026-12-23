@@ -93,3 +93,48 @@ def test_create_when_github_repo_without_vcs_then_fails_before_writing(tmp_path:
 def test_guard_when_a_test_runs_a_remote_command_then_it_fails(args: list[str]) -> None:
     with pytest.raises(pytest.fail.Exception, match="remote command"):
         subprocess.run(args, check=False)
+
+
+@pytest.mark.parametrize("step", ["init", "branch", "add", "commit", "repo"])
+def test_create_stops_at_failed_command(tmp_path: Path, step: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+
+    def run(args: list[str], *, check: bool, **kwargs: object) -> None:
+        assert check
+        calls.append(args[1])
+        if args[1] == step:
+            raise subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    config = _config(tmp_path, features="github_repo = true")
+    with pytest.raises(subprocess.CalledProcessError):
+        PackageInitializer(config_path=config).initialize_all()
+    assert calls[-1] == step
+
+
+@pytest.mark.parametrize("disable_repo", [True, False])
+def test_create_false_overrides_config(tmp_path: Path, commands: list[list[str]], disable_repo: bool) -> None:
+    from twat_hatch.__main__ import _create
+
+    config = _config(tmp_path, features="github_repo = true")
+    config.write_text(config.read_text().replace("github_public = false", "github_public = true"))
+    _create(str(config), github_repo=False if disable_repo else None, public=False)
+    assert _remote(commands) == ([] if disable_repo else [_gh(tmp_path, "--private")])
+
+
+def test_create_when_second_commit_fails_then_neither_package_is_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _config(tmp_path, features="github_repo = true")
+    config.write_text(config.read_text().replace('"demo"  # Your package name', '"demo", "second"'))
+    calls: list[list[str]] = []
+
+    def run(args: list[str], *, cwd: Path, **kwargs: object) -> None:
+        calls.append(args)
+        if cwd.name == "second" and args[1] == "commit":
+            raise subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError):
+        PackageInitializer(config_path=config).initialize_all()
+    assert _remote(calls) == []

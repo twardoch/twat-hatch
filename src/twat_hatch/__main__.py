@@ -140,7 +140,10 @@ def _init(
             use_vcs = Confirm.ask("[question]Initialize Git repository?[/]", default=True, show_default=True)
 
         config_generator = ConfigurationGenerator()
-        config = config_generator.generate_config(
+        output_path = Path(output)
+        config_generator.write_config(
+            output_path=output_path,
+            overwrite=overwrite,
             package_type=package_type,
             name=name,
             author_name=author_name,
@@ -155,11 +158,6 @@ def _init(
             plugin_host=plugin_host,
         )
 
-        output_path = Path(output)
-        if output_path.exists() and not overwrite:
-            console.print(f"[red]Error: {output_path} exists; pass --overwrite to replace it[/]")
-            sys.exit(1)
-        output_path.write_text(config)
         console.print(
             Panel(
                 f"[green]Configuration written to {output_path}[/]\n"
@@ -230,8 +228,8 @@ def _create(
     config_path: str | None = None,
     *,
     overwrite: bool = False,
-    github_repo: bool = False,
-    public: bool = False,
+    github_repo: bool | None = None,
+    public: bool | None = None,
 ) -> None:
     """Create packages from a twat-hatch.toml configuration file.
 
@@ -250,8 +248,10 @@ def _create(
         from twat_hatch.hatch import PackageInitializer
 
         initializer = PackageInitializer(config_path=config_path)
-        initializer.config.github_repo |= github_repo
-        initializer.config.github_public |= public
+        if github_repo is not None:
+            initializer.config.github_repo = github_repo is True
+        if public is not None:
+            initializer.config.github_public = public is True
         initializer.initialize_all(overwrite=overwrite)
     except Exception as e:
         console.print(f"[red]Error creating packages: {e!s}[/]")

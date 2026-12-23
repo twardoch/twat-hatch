@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from datetime import datetime, timezone, UTC
 from pathlib import Path
@@ -55,14 +56,9 @@ class TemplateEngine:
         template = self.env.get_template(template_path)
         return template.render(**context)
 
-    def apply_theme(self, theme_name: str, target_dir: Path, context: dict[str, Any]) -> None:
-        """Apply a theme to target directory.
-
-        Args:
-            theme_name: Name of theme to apply
-            target_dir: Directory to write rendered files to
-            context: Template variables
-        """
+    def _theme_files(self, theme_name: str, import_name: str) -> dict[Path, str]:
+        """Map relative outputs to their source templates."""
+        files = {}
         theme_dir = Path(self.loader.searchpath[0]) / theme_name
         if not theme_dir.exists():
             msg = f"Theme '{theme_name}' not found"
@@ -78,17 +74,41 @@ class TemplateEngine:
                     parts[i] = part.replace("hidden.", ".")
                 # Handle __package_name__ template in both files and directories
                 elif "__package_name__" in part:
-                    parts[i] = part.replace("__package_name__", context["import_name"])
+                    parts[i] = part.replace("__package_name__", import_name)
             rel_path = Path(*parts)
 
-            output_path = target_dir / rel_path.with_suffix("")
+            files[rel_path.with_suffix("")] = template_file.relative_to(self.loader.searchpath[0]).as_posix()
+        return files
 
-            # Create parent directories
+    def apply_theme(
+        self,
+        theme_name: str | list[str],
+        target_dir: Path,
+        context: dict[str, Any],
+        *,
+        overwrite: bool = False,
+        config_path: Path | None = None,
+    ) -> None:
+        """Resolve theme overrides and check every destination before rendering."""
+        files = {}
+        for theme in [theme_name] if isinstance(theme_name, str) else theme_name:
+            files.update(self._theme_files(theme, context["import_name"]))
+
+        for relative in files:
+            output_path = target_dir / relative
+            if output_path.exists():
+                if config_path and os.path.samefile(output_path, config_path):
+                    msg = f"Output {output_path} is the input configuration"
+                    raise ValueError(msg)
+                if overwrite is not True:
+                    raise FileExistsError(output_path)
+
+        for relative, template in files.items():
+            output_path = target_dir / relative
+            content = self.render_template(template, context)
             output_path.parent.mkdir(parents=True, exist_ok=True)
-
-            # Render and write template
-            content = self.render_template(f"{theme_name}/{template_file.relative_to(theme_dir)}", context)
-            output_path.write_text(content, encoding="utf-8")
+            with output_path.open("w" if overwrite is True else "x", encoding="utf-8") as stream:
+                stream.write(content)
             console.print(f"Created: [cyan]{output_path}[/]")
 
 
@@ -245,8 +265,9 @@ class PackageInitializer:
         self.config: PackageConfig | None = None
         self.base_dir = Path(base_dir) if base_dir else Path.cwd()
 
-        if config_path:
-            self.config = PackageConfig.from_toml(config_path)
+        self.config_path = Path(config_path).absolute() if config_path else None
+        if self.config_path:
+            self.config = PackageConfig.from_toml(self.config_path)
             # If output_dir is specified in config and looks relative, make it relative to base_dir
             if self.config.output_dir:
                 config_out_dir = Path(self.config.output_dir)
@@ -267,27 +288,24 @@ class PackageInitializer:
         Args:
             pkg_path: Directory to initialize repository in
         """
-        try:
-            subprocess.run(  # nosec S603 S607
-                ["git", "init"],
-                cwd=pkg_path,
-                check=True,
-                capture_output=True,
-                text=True,
-                shell=False,
-            )
-            # Rename default branch to 'main'
-            subprocess.run(  # nosec S603 S607
-                ["git", "branch", "-M", "main"],
-                cwd=pkg_path,
-                check=True,
-                capture_output=True,
-                text=True,
-                shell=False,
-            )
-            console.print(f"[green]Initialized Git repo: {pkg_path} (branch: main)[/]")
-        except (subprocess.CalledProcessError, FileNotFoundError) as err:
-            console.print(f"[yellow]Git init failed: {err}[/]")
+        subprocess.run(  # nosec S603 S607
+            ["git", "init"],
+            cwd=pkg_path,
+            check=True,
+            capture_output=True,
+            text=True,
+            shell=False,
+        )
+        # Rename default branch to 'main'
+        subprocess.run(  # nosec S603 S607
+            ["git", "branch", "-M", "main"],
+            cwd=pkg_path,
+            check=True,
+            capture_output=True,
+            text=True,
+            shell=False,
+        )
+        console.print(f"[green]Initialized Git repo: {pkg_path} (branch: main)[/]")
 
     def _create_github_repo(self, pkg_path: Path, name: str) -> None:
         """Create and link GitHub repository using gh CLI.
@@ -297,33 +315,29 @@ class PackageInitializer:
             name: Package name from pyproject.toml (distribution name)
         """
         if not self.config or not self.config.github_username:
-            console.print("[yellow]Skipping GitHub repo creation: config or GitHub username missing.[/]")
-            return
-
+            msg = "GitHub repository creation requires a GitHub username"
+            raise ValueError(msg)
         owner = self.config.github_username
         full_repo = f"{owner}/{name}"
-        try:
-            subprocess.run(  # nosec S603 S607
-                [
-                    "gh",
-                    "repo",
-                    "create",
-                    full_repo,
-                    "--public" if self.config.github_public else "--private",
-                    "--source",
-                    str(pkg_path),
-                    "--remote=origin",
-                    "--push",
-                ],
-                cwd=pkg_path,
-                check=True,
-                capture_output=True,
-                text=True,
-                shell=False,
-            )
-            console.print(f"[green]Linked GitHub repo: {full_repo}[/]")
-        except subprocess.CalledProcessError as e:
-            console.print(f"[yellow]GitHub repo creation failed: {e}[/]")
+        subprocess.run(  # nosec S603 S607
+            [
+                "gh",
+                "repo",
+                "create",
+                full_repo,
+                "--public" if self.config.github_public else "--private",
+                "--source",
+                str(pkg_path),
+                "--remote=origin",
+                "--push",
+            ],
+            cwd=pkg_path,
+            check=True,
+            capture_output=True,
+            text=True,
+            shell=False,
+        )
+        console.print(f"[green]Linked GitHub repo: {full_repo}[/]")
 
     def _create_version_file(self, pkg_path: Path, import_name: str) -> None:
         """Create empty __version__.py file in package source directory.
@@ -396,6 +410,9 @@ class PackageInitializer:
         Args:
             name: Name of package to create (distribution name with hyphens)
         """
+        self._initialize_packages([name], overwrite=overwrite)
+
+    def _initialize_packages(self, names: list[str], *, overwrite: bool) -> None:
         if not self.config:
             msg = "No configuration provided"
             raise ValueError(msg)
@@ -403,68 +420,58 @@ class PackageInitializer:
             msg = "A GitHub repository needs vcs = true: there is nothing to push without Git"
             raise ValueError(msg)
 
+        # Finish every local commit before publishing any package.
+        for name in names:
+            self._initialize_local(name, overwrite=overwrite)
+        if self.config.github_repo:
+            for name in names:
+                self._create_github_repo(self.out_dir / self._convert_name(name), name)
+
+    def _initialize_local(self, name: str, *, overwrite: bool) -> None:
+        """Render and optionally commit a single project."""
         # Convert hyphenated name to import name for local paths
         import_name = self._convert_name(name, to_import=True)
         context = self._get_context(name)  # Pass original name to get context
         pkg_path = self.out_dir / import_name
-        # Checked once per package: later themes deliberately replace files from `default`.
-        if not overwrite and pkg_path.is_dir() and any(pkg_path.iterdir()):
+        if overwrite is not True and pkg_path.is_dir() and any(pkg_path.iterdir()):
             msg = f"{pkg_path} is not empty; pass --overwrite to replace its files"
             raise FileExistsError(msg)
 
-        # Create package source directory structure
-        src_path = pkg_path / "src" / context["import_name"]
-        src_path.mkdir(parents=True, exist_ok=True)
+        version_file = pkg_path / "src" / import_name / "__version__.py"
+        if self.config_path and version_file.exists() and os.path.samefile(version_file, self.config_path):
+            msg = f"Output {version_file} is the input configuration"
+            raise ValueError(msg)
 
-        # Always apply default theme first as the base
-        self.template_engine.apply_theme("default", pkg_path, context)
-
-        # Apply additional theme based on package role
-        if self.config.plugin_host:
-            if name == self.config.plugin_host:
-                # This is the plugin host - apply plugin_host theme
-                self.template_engine.apply_theme("plugin_host", pkg_path, context)
-            else:
-                # This is a plugin - apply plugin theme
-                self.template_engine.apply_theme("plugin", pkg_path, context)
-        else:
-            # Regular package - apply package theme
-            self.template_engine.apply_theme("package", pkg_path, context)
-
-        # Apply optional themes
-        if self.config.use_mkdocs:
-            self.template_engine.apply_theme("mkdocs", pkg_path, context)
-
-        # Create version file
-        self._create_version_file(pkg_path, context["import_name"])
+        role = "package"
+        if host := context.get("plugin_host"):
+            role = "plugin_host" if name == host else "plugin"
+        themes = ["default", role]
+        if context["use_mkdocs"]:
+            themes.append("mkdocs")
+        self.template_engine.apply_theme(themes, pkg_path, context, overwrite=overwrite, config_path=self.config_path)
+        self._create_version_file(pkg_path, import_name)
 
         # Initialize Git repository if requested
-        if self.config.use_vcs:
+        if context["use_vcs"]:
             self._init_git_repo(pkg_path)
             # Add all files and make initial commit
-            try:
-                subprocess.run(  # nosec S603 S607
-                    ["git", "add", "."],
-                    cwd=pkg_path,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    shell=False,
-                )
-                subprocess.run(  # nosec S603 S607
-                    ["git", "commit", "-m", "Initial commit"],
-                    cwd=pkg_path,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                    shell=False,
-                )
-                console.print(f"[green]Created initial commit in: {pkg_path}[/]")
-            except (subprocess.CalledProcessError, FileNotFoundError) as err:
-                console.print(f"[yellow]Git commit failed: {err}[/]")
-            # Publishing is opt-in: nothing leaves this machine otherwise.
-            if self.config.github_repo:
-                self._create_github_repo(pkg_path, name)
+            subprocess.run(  # nosec S603 S607
+                ["git", "add", "."],
+                cwd=pkg_path,
+                check=True,
+                capture_output=True,
+                text=True,
+                shell=False,
+            )
+            subprocess.run(  # nosec S603 S607
+                ["git", "commit", "-m", "Initial commit"],
+                cwd=pkg_path,
+                check=True,
+                capture_output=True,
+                text=True,
+                shell=False,
+            )
+            console.print(f"[green]Created initial commit in: {pkg_path}[/]")
 
     def initialize_all(self, *, overwrite: bool = False) -> None:
         """Initialize all packages specified in config.
@@ -477,11 +484,8 @@ class PackageInitializer:
             msg = "No configuration provided"
             raise ValueError(msg)
 
-        # Initialize plugin host first if specified AND included in packages
-        if self.config.plugin_host and self.config.plugin_host in self.config.packages:
-            self.initialize_package(self.config.plugin_host, overwrite=overwrite)
-
-        # Initialize all other packages
-        for name in self.config.packages:
-            if name != self.config.plugin_host:
-                self.initialize_package(name, overwrite=overwrite)
+        host = self.config.plugin_host
+        names = [name for name in self.config.packages if name != host]
+        if host and host in self.config.packages:
+            names.insert(0, host)
+        self._initialize_packages(names, overwrite=overwrite)

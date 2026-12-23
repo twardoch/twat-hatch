@@ -66,38 +66,83 @@ This document provides a comprehensive guide for developing, testing, and releas
 
 ## GitHub Actions Workflows
 
-> **Note**: The GitHub Actions workflow files need to be created manually due to repository permissions. The following workflows are recommended:
+Only [release.yml](.github/workflows/release.yml) is installed. It accepts a
+`vMAJOR.MINOR.PATCH` tag push or a manual run with a tag. A manual run can
+create the tag. The workflow builds with uv on Ubuntu, checks the distribution
+version, creates or updates the GitHub release and publishes through the
+`pypi` environment using Trusted Publishing. It needs no PyPI token.
+Run the checks before tagging because the release workflow does not run tests.
 
-### `.github/workflows/test.yml` (Manual Setup Required)
+The following optional definitions adapt the test and dependency workflows
+from `github-workflows.md` at `a582d91`. Save each block at the indicated path
+to enable it. Both use read-only repository permissions.
 
-- Runs on push/PR to main/develop branches
-- Tests on Ubuntu, Windows, macOS
-- Python 3.12
-- Includes security scanning
-- Uploads coverage reports
+### `.github/workflows/test.yml`
 
-### `.github/workflows/release.yml` (Manual Setup Required)
+```yaml
+name: Test
+on:
+  push:
+    branches: [main, develop, v3]
+  pull_request:
+    branches: [main, develop, v3]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - run: uvx ruff check src tests
+      - run: uvx ruff format --check src tests
+      - run: uvx hatch test
+      - run: uvx hatch run type-check
+      - run: uvx hatch run test-cov
+      - run: uv build
+```
 
-- Triggers on git tags (v\*)
-- Multiplatform builds
-- Automated PyPI publishing
-- GitHub release creation
+### `.github/workflows/dependencies.yml`
 
-### `.github/workflows/dependencies.yml` (Manual Setup Required)
+The weekly check reports outdated packages in the run summary. A newer
+version alone does not fail the job. The security checks fail on findings.
 
-- Weekly dependency security scans
-- Automated dependency update notifications
-- Security vulnerability checks
-
-### Setting up GitHub Actions
-
-1. Create `.github/workflows/` directory in your repository
-1. Add the workflow files as described in the original implementation
-1. Configure required secrets in GitHub repository settings:
-   - `PYPI_TOKEN` - For PyPI publishing
-   - `CODECOV_TOKEN` - For coverage reporting (optional)
-
-The workflow configurations are designed to work with the existing scripts and build system.
+```yaml
+name: Dependencies
+on:
+  schedule:
+    - cron: "0 0 * * 1"  # Monday at midnight UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependency-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --extra test --extra dev
+      - run: uv pip list --outdated >> "$GITHUB_STEP_SUMMARY"
+      - run: uvx bandit -r src/
+      - if: always()
+        run: |
+          uv pip freeze --exclude-editable > requirements-audit.txt
+          uvx pip-audit -r requirements-audit.txt --no-deps
+```
 
 ## Versioning Strategy
 
@@ -229,24 +274,6 @@ uv pip install twat-hatch
 - `hatch build -t wheel` - Build wheel only
 - `hatch build -t sdist` - Build source distribution only
 
-## CI/CD Pipeline
-
-### Automated Workflows
-
-1. **Pull Request** - Run tests and checks
-1. **Git Tag** - Create release and publish
-1. **Weekly** - Dependency security scans
-1. **On Demand** - Manual workflow triggers
-
-### Release Process
-
-1. Developer creates git tag
-1. GitHub Actions runs tests
-1. Builds multiplatform artifacts
-1. Creates GitHub release
-1. Publishes to PyPI
-1. Generates release notes
-
 ## Configuration Files
 
 ### `pyproject.toml`
@@ -258,9 +285,7 @@ uv pip install twat-hatch
 
 ### `.github/workflows/`
 
-- GitHub Actions workflow definitions
-- Automated testing and release pipelines
-- Security and dependency scanning
+- Release automation and any [optional checks](#github-actions-workflows) you enable
 
 ### `scripts/`
 

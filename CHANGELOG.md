@@ -5,7 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [3.0.0]
+
+### Fixed
+
+- Protect existing files and refuse generated destinations that alias the input configuration.
+- Honour explicit false publication settings, wait for all local commits before publishing
+  and report Git and GitHub failures.
+- Default to Python 3.12 and reject reversed Python version ranges.
+- Restore test and dependency workflow examples in the development guide.
 
 ### Changed
 

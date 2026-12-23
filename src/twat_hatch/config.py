@@ -100,8 +100,8 @@ class ConfigurationGenerator:
             context["license"] = "MIT"
         if not context.get("development_status"):
             context["development_status"] = "4 - Beta"
-        context["use_mkdocs"] = bool(context.get("use_mkdocs", False))
-        context["use_vcs"] = context.get("use_vcs") is not False  # on unless switched off
+        context["use_mkdocs"] = context.get("use_mkdocs") is True
+        context["use_vcs"] = context.get("use_vcs") in (None, True)
         if "dependencies" not in context:
             context["dependencies"] = []
         if "dev_dependencies" not in context:
@@ -144,8 +144,10 @@ class ConfigurationGenerator:
             **kwargs: Optional pre-defined values
         """
         output_file = Path(output_path)
-        if output_file.exists() and not overwrite:
-            msg = f"{output_file} exists; pass overwrite=True to replace it"
-            raise FileExistsError(msg)
         content = self.generate_config(package_type, **kwargs)
-        output_file.write_text(content)
+        try:
+            with output_file.open("w" if overwrite is True else "x", encoding="utf-8") as stream:
+                stream.write(content)
+        except FileExistsError as exc:
+            msg = f"{output_file} exists; pass overwrite=True to replace it"
+            raise FileExistsError(msg) from exc

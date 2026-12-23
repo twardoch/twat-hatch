@@ -153,3 +153,44 @@ def test_generate_when_license_is_mit_then_license_file_has_its_text(tmp_path: P
 
     assert "Permission is hereby granted" in (project / "LICENSE").read_text()
     assert not (project / "mkdocs.yml").exists()
+
+
+def test_pyver_defaults_to_supported_minimum() -> None:
+    from twat_hatch.utils import PyVer
+
+    assert str(PyVer()) == "3.12"
+
+
+def test_reversed_versions_refused_before_config_write(tmp_path: Path) -> None:
+    output = tmp_path / "config.toml"
+    with pytest.raises(ValueError, match="Maximum Python"):
+        ConfigurationGenerator().write_config("package", output, min_python="3.13", max_python="3.12")
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("alias", ["direct", "hardlink", "symlink", "version"])
+def test_create_refuses_config_alias_before_rendering(tmp_path: Path, alias: str) -> None:
+    project = tmp_path / "demo"
+    dest = project / ("src/demo/__version__.py" if alias == "version" else "docs/index.md")
+    dest.parent.mkdir(parents=True)
+    config = dest if alias == "direct" else tmp_path / "config.toml"
+    ConfigurationGenerator().write_config("package", config, name="demo", use_vcs=False, use_mkdocs=True)
+    original = config.read_bytes()
+    if alias == "symlink":
+        dest.symlink_to(config)
+    elif alias != "direct":
+        dest.hardlink_to(config)
+
+    with pytest.raises(ValueError, match="config"):
+        PackageInitializer(config_path=config, base_dir=tmp_path).initialize_all(overwrite=True)
+    assert config.read_bytes() == original
+    assert not (project / "README.md").exists()
+
+
+def test_apply_theme_protects_existing_output(tmp_path: Path) -> None:
+    readme = tmp_path / "README.md"
+    readme.write_text("mine")
+    initializer = PackageInitializer()
+    with pytest.raises(FileExistsError):
+        initializer.template_engine.apply_theme("default", tmp_path, {"import_name": "demo"})
+    assert readme.read_text() == "mine"
