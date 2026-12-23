@@ -133,3 +133,23 @@ def test_write_config_when_file_exists_then_refuses_without_overwrite(tmp_path: 
         ConfigurationGenerator().write_config("package", output)
     ConfigurationGenerator().write_config("package", output, overwrite=True)
     assert "packages" in output.read_text()
+
+
+@pytest.mark.parametrize("role", list(_ROLES))
+def test_generate_when_options_given_then_project_keeps_them(role: str, tmp_path: Path) -> None:
+    project = _generate(role, tmp_path, license="Apache-2.0", development_status="3 - Alpha", use_mkdocs=True)
+
+    pyproject = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+    assert pyproject["license"] == "Apache-2.0"
+    assert "Development Status :: 3 - Alpha" in pyproject["classifiers"]
+    assert not [c for c in pyproject["classifiers"] if c.startswith("License ::")]
+    assert "SPDX-License-Identifier: Apache-2.0" in (project / "LICENSE").read_text()
+    assert "site_name:" in (project / "mkdocs.yml").read_text()
+    assert (project / "docs" / "index.md").is_file()
+
+
+def test_generate_when_license_is_mit_then_license_file_has_its_text(tmp_path: Path) -> None:
+    project = _generate("package", tmp_path)
+
+    assert "Permission is hereby granted" in (project / "LICENSE").read_text()
+    assert not (project / "mkdocs.yml").exists()

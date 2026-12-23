@@ -12,9 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Python 3.12 or newer is required, by `twat-hatch` and by the projects it generates.
   Lower `min_python` values are rejected.
 - `twat hatch` runs the same CLI as `twat-hatch`.
+- `create` no longer publishes by itself. A GitHub repository needs `--github-repo` or
+  `features.github_repo = true`, and is private unless `--public` / `github_public` is given.
+- `license`, `development_status` and `mkdocs` given to `init` now reach the generated project;
+  `license` is written as an SPDX expression, and `LICENSE` matches it.
 - Generated configuration files keep `--min-python`, `--max-python` and `--use-vcs`
   instead of overwriting them with `3.10` and `true`.
 - The `typing-extensions` shim for Python below 3.10 is gone from the templates.
+
+### Added
+
+- The missing `mkdocs` theme, so `--use-mkdocs` works.
 
 ### Removed
 

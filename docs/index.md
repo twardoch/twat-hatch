@@ -47,8 +47,10 @@ twat-hatch init --overwrite \
 twat-hatch create
 ```
 
-With `vcs` on (the default) and a GitHub username set, `create` also runs
-`gh repo create --public --push`. Pass `--use-vcs false` to `init` to avoid that.
+`create` never publishes unasked: with `vcs` on it runs `git init` and a local commit only.
+To also create a GitHub repository (needs `gh`) and push to it, pass `--github-repo` to
+`create` or set `github_repo = true` under `[features]`. The repository is private unless you
+add `--public` or `github_public = true`.
 
 ## Commands
 

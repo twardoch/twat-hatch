@@ -1,0 +1,5 @@
+# this_file: mkdocs.yml
+site_name: {{ name }}
+site_description: {{ description | default(name, true) | tojson }}
+nav:
+  - Home: index.md

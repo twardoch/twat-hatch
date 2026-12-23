@@ -2,3 +2,5 @@
 [features]
 mkdocs = {{ use_mkdocs | default(false) | lower }}  # Enable MkDocs documentation
 vcs = {{ use_vcs | default(true) | lower }}         # Enable VCS integration 
+github_repo = false      # Create a GitHub repository and push to it
+github_public = false    # That repository is private unless true

@@ -226,12 +226,20 @@ def _plugin_init(
     )
 
 
-def _create(config_path: str | None = None, *, overwrite: bool = False) -> None:
+def _create(
+    config_path: str | None = None,
+    *,
+    overwrite: bool = False,
+    github_repo: bool = False,
+    public: bool = False,
+) -> None:
     """Create packages from a twat-hatch.toml configuration file.
 
     Args:
         config_path: Path to configuration file (defaults to twat-hatch.toml).
         overwrite: Replace files in project directories that are not empty.
+        github_repo: Create a GitHub repository with ``gh`` and push to it (private).
+        public: With a GitHub repository, make it public.
     """
     from rich.console import Console
 
@@ -242,6 +250,8 @@ def _create(config_path: str | None = None, *, overwrite: bool = False) -> None:
         from twat_hatch.hatch import PackageInitializer
 
         initializer = PackageInitializer(config_path=config_path)
+        initializer.config.github_repo |= github_repo
+        initializer.config.github_public |= public
         initializer.initialize_all(overwrite=overwrite)
     except Exception as e:
         console.print(f"[red]Error creating packages: {e!s}[/]")

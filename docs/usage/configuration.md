@@ -79,5 +79,7 @@ vcs = true
 | Key              | Default | Description                               |
 | ---------------- | ------- | ----------------------------------------- |
 | `vcs`            | `true`  | Run `git init` and make an initial commit |
-| `mkdocs`         | `false` | Apply MkDocs Material theme template      |
+| `mkdocs`         | `false` | Add `mkdocs.yml` and `docs/index.md`      |
+| `github_repo`    | `false` | Create a GitHub repository and push to it |
+| `github_public`  | `false` | Make that repository public, not private  |
 | `github_actions` | `true`  | Include `.github/workflows/` in scaffold  |

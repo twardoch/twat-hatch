@@ -14,6 +14,7 @@ name = '{{ name }}' # Package name on PyPI
 description = '{{ description }}' # Short description
 readme = 'README.md' # Path to README file
 requires-python = '{{ python_version_info.requires_python }}' # Minimum Python version
+license = '{{ license }}' # SPDX expression
 keywords = [
     {% for keyword in keywords | default([]) %}
     '{{ keyword }}',
@@ -31,7 +32,6 @@ classifiers = [
     'Programming Language :: Python :: Implementation :: CPython',
     'Programming Language :: Python :: Implementation :: PyPy',
     'Operating System :: OS Independent',
-    'License :: OSI Approved :: {{ license }} License',
     'Intended Audience :: Developers',
 ]
 
@@ -47,10 +47,6 @@ dependencies = [
 [[project.authors]]
 name = '{{ author_name }}'
 email = '{{ author_email }}'
-
-# License information
-[project.license]
-text = '{{ license }}'
 
 # Project URLs
 [project.urls]

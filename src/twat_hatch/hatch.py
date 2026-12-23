@@ -122,6 +122,8 @@ class PackageConfig(BaseModel):
     use_mkdocs: bool = Field(default=False, description="Whether to use MkDocs for documentation")
     use_semver: bool = Field(default=False, description="Whether to use semantic versioning")
     use_vcs: bool = Field(default=False, description="Whether to initialize version control")
+    github_repo: bool = Field(default=False, description="Create a GitHub repository and push to it")
+    github_public: bool = Field(default=False, description="Make that repository public instead of private")
 
     @property
     def python_version_info(self) -> dict[str, Any]:
@@ -203,6 +205,8 @@ class PackageConfig(BaseModel):
             "use_mkdocs": features_data.get("mkdocs", False),
             "use_semver": features_data.get("semver", False),
             "use_vcs": features_data.get("vcs", False),
+            "github_repo": features_data.get("github_repo", False),
+            "github_public": features_data.get("github_public", False),
         }
 
         return cls(**config_dict)
@@ -305,7 +309,7 @@ class PackageInitializer:
                     "repo",
                     "create",
                     full_repo,
-                    "--public",
+                    "--public" if self.config.github_public else "--private",
                     "--source",
                     str(pkg_path),
                     "--remote=origin",
@@ -395,6 +399,9 @@ class PackageInitializer:
         if not self.config:
             msg = "No configuration provided"
             raise ValueError(msg)
+        if self.config.github_repo and not self.config.use_vcs:
+            msg = "A GitHub repository needs vcs = true: there is nothing to push without Git"
+            raise ValueError(msg)
 
         # Convert hyphenated name to import name for local paths
         import_name = self._convert_name(name, to_import=True)
@@ -455,8 +462,8 @@ class PackageInitializer:
                 console.print(f"[green]Created initial commit in: {pkg_path}[/]")
             except (subprocess.CalledProcessError, FileNotFoundError) as err:
                 console.print(f"[yellow]Git commit failed: {err}[/]")
-            # Create and link GitHub repository if GitHub username is provided
-            if self.config.github_username:
+            # Publishing is opt-in: nothing leaves this machine otherwise.
+            if self.config.github_repo:
                 self._create_github_repo(pkg_path, name)
 
     def initialize_all(self, *, overwrite: bool = False) -> None:

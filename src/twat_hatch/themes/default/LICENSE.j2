@@ -1,4 +1,4 @@
-MIT License
+{% if license == "MIT" %}MIT License
 
 Copyright (c) {{ '%Y' | strftime }} {{ author_name }}
 
@@ -19,3 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+{% else %}SPDX-License-Identifier: {{ license }}
+
+Copyright (c) {{ '%Y' | strftime }} {{ author_name }}
+
+Replace this notice with the full text of the {{ license }} license.
+{% endif %}

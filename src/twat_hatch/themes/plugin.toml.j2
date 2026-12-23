@@ -32,8 +32,8 @@ github_username = "{{ github_username }}"
 description = "{{ description }}"
 min_python = "{{ min_python }}"
 {% if max_python %}max_python = "{{ max_python }}"
-{% endif %}license = "MIT"
-development_status = "4 - Beta"
+{% endif %}license = "{{ license }}"
+development_status = "{{ development_status }}"
 
 [package.options]
 include_cli = true        # Include CLI boilerplate
@@ -42,7 +42,9 @@ use_pydantic = true      # Use Pydantic for data validation
 use_rich = true          # Use Rich for terminal output
 
 [features]
-mkdocs = false           # Enable MkDocs documentation
+mkdocs = {{ use_mkdocs | lower }}  # Enable MkDocs documentation
 vcs = {{ use_vcs | lower }}             # Initialize Git repository
+github_repo = false      # Create a GitHub repository and push to it
+github_public = false    # That repository is private unless true
 github_actions = true   # Add GitHub Actions workflows
 
