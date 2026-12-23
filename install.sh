@@ -69,7 +69,7 @@ install_via_pip() {
     elif command_exists python3; then
         python3 -m pip install --user twat-hatch
     else
-        error "Python/pip not found. Please install Python 3.10+ first."
+        error "Python/pip not found. Please install Python 3.12+ first."
         exit 1
     fi
     
@@ -136,8 +136,8 @@ main() {
     if command_exists python3; then
         local python_version
         python_version=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
-        if [[ "$(printf '%s\n' "3.10" "$python_version" | sort -V | head -n1)" != "3.10" ]]; then
-            warn "Python 3.10+ required (found: $python_version)"
+        if [[ "$(printf '%s\n' "3.12" "$python_version" | sort -V | head -n1)" != "3.12" ]]; then
+            warn "Python 3.12+ required (found: $python_version)"
         fi
     fi
     

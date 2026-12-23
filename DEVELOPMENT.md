@@ -72,7 +72,7 @@ This document provides a comprehensive guide for developing, testing, and releas
 
 - Runs on push/PR to main/develop branches
 - Tests on Ubuntu, Windows, macOS
-- Python 3.10, 3.11, 3.12 matrix
+- Python 3.12
 - Includes security scanning
 - Uploads coverage reports
 
@@ -221,7 +221,7 @@ uv pip install twat-hatch
 
 - **Wheel builds** - Binary distributions
 - **Source distributions** - Full source code
-- **Multiple Python versions** - 3.10, 3.11, 3.12
+- **Multiple Python versions** - 3.12
 - **Multiple platforms** - Linux, Windows, macOS
 
 ### Build Targets
@@ -300,7 +300,7 @@ git push origin feature-branch
 
 ### Common Issues
 
-1. **Python version** - Ensure Python 3.10+
+1. **Python version** - Ensure Python 3.12+
 1. **Dependencies** - Run `./scripts/dev-setup.sh`
 1. **Tests failing** - Check test output for specific errors
 1. **Build issues** - Clean with `make clean`

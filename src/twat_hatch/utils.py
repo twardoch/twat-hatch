@@ -1,3 +1,4 @@
+# this_file: src/twat_hatch/utils.py
 """Utility functions for twat-hatch."""
 
 from __future__ import annotations
@@ -6,6 +7,10 @@ import re
 import sys
 from dataclasses import dataclass
 from typing import Any
+
+
+# Generated projects depend on twat, which needs at least this Python.
+MIN_PYTHON = (3, 12)
 
 
 @dataclass(frozen=True)
@@ -19,7 +24,7 @@ class PyVer:
     - sys.version_info
     - Command-line input: "3,10" or (3,10)
 
-    If no version is specified, defaults to Python 3.10.
+    If no version is specified, defaults to Python 3.12.
     """
 
     major: int = 3
@@ -74,20 +79,20 @@ class PyVer:
         Args:
             version: Version in any supported format or None for defaults
                     Supports:
-                    - None (defaults to 3.10)
+                    - None (defaults to 3.12)
                     - Tuple[int, ...] like (3, 10) or (3, 10, 0)
                     - sys.version_info style object
                     - String like "3.10" or "3.10.0" or "3.10 Final"
                     - Ruff style string like "py310"
 
         Returns:
-            PyVer instance with Python 3.10 as default
+            PyVer instance with Python 3.12 as default
 
         Raises:
             ValueError: If version string is invalid
         """
         if version is None:
-            return cls(major=3, minor=10)
+            return cls(*MIN_PYTHON)
 
         # Handle tuples and version_info style objects
         if isinstance(version, tuple) or hasattr(version, "major"):
@@ -153,7 +158,7 @@ class PyVer:
         Returns:
             List of Python version classifiers
         """
-        current_max = 12  # Update this as new Python versions are released
+        current_max = max(12, min_ver.minor)  # Update this as new Python versions are released
         max_minor = max_ver.minor if max_ver else current_max
         if max_ver and max_ver.major != min_ver.major:
             msg = f"Maximum Python version {max_ver} must have same major version as minimum {min_ver}"
@@ -183,6 +188,16 @@ class PyVer:
             requires += f", <{max_ver.major}.{next_minor:02d}"
         return requires
 
+    def require_supported(self) -> None:
+        """Reject a minimum version older than generated projects can use.
+
+        Raises:
+            ValueError: If this version is older than ``MIN_PYTHON``.
+        """
+        if (self.major, self.minor) < MIN_PYTHON:
+            msg = f"Generated projects need Python 3.12 or newer, not {self}"
+            raise ValueError(msg)
+
     @property
     def version(self) -> tuple[int, int]:
         """Get version as a (major, minor) tuple."""
@@ -211,21 +226,21 @@ class PyVer:
 
         Args:
             version: Version in CLI format:
-                    - None (defaults to 3.10)
+                    - None (defaults to 3.12)
                     - Tuple[int, ...] like (3, 10)
                     - String like "3,10"
 
         Returns:
-            PyVer instance with Python 3.10 as default
+            PyVer instance with Python 3.12 as default
 
         Raises:
             ValueError: If version string is invalid or if float is provided
         """
         if version is None:
-            return cls(major=3, minor=10)
+            return cls(*MIN_PYTHON)
 
         if isinstance(version, float):
-            msg = 'Python version must be specified as comma-separated integers. Use: "3,10" NOT "3.10"'
+            msg = 'Python version must be specified as comma-separated integers. Use: "3,12" NOT "3.12"'
             raise ValueError(msg)
 
         if isinstance(version, tuple):
@@ -239,7 +254,7 @@ class PyVer:
                 major, minor = map(int, version.split(","))
                 return cls(major=major, minor=minor)
             except ValueError as e:
-                msg = 'Version string must be comma-separated integers (e.g. "3,10")'
+                msg = 'Version string must be comma-separated integers (e.g. "3,12")'
                 raise ValueError(msg) from e
 
         msg = f"Unsupported version format: {version}"

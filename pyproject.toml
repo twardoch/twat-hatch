@@ -52,14 +52,12 @@ name = "twat-hatch"
 dynamic = ["version"] # Version is determined dynamically from VCS
 description = "Plugin for twat that provides package initialization functionality"
 readme = "README.md"
-requires-python = ">=3.10" # Minimum Python version required
+requires-python = ">=3.12" # Minimum Python version required
 license = "MIT"
 keywords = ["twat", "twat-plugin", "package-template"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
@@ -71,7 +69,7 @@ dependencies = [
   "twat>=1.8.1",                           # Main twat package
   "fire>=0.5.0",                           # CLI framework
   "pydantic>=2.10.6",                      # Data validation using Python type annotations
-  "tomli>=2.0.0; python_version < '3.11'", # TOML parser for Python <3.11
+  "rich>=13.0.0",                          # Console output and prompts
   "jinja2>=3.1.5",                         # Template engine for Python
 ]
 
@@ -141,12 +139,7 @@ docs = [
   "mkdocs-material>=9.5.0",
   "mkdocstrings[python]>=0.27.0",
 ]
-all = [
-  "twat>=1.8.1",
-  "pydantic>=2.10.6",
-  "tomli>=2.0.0; python_version < '3.11'",
-  "jinja2>=3.1.5",
-]
+all = ["twat>=1.8.1"]
 
 # Default development environment configuration
 [tool.hatch.envs.default]
@@ -167,7 +160,7 @@ autorun = ["python", "-m", "twat_hatch.autorun"]
 
 # Python version matrix for testing
 [[tool.hatch.envs.default.matrix]]
-python = ["3.10", "3.11", "3.12"]
+python = ["3.12"]
 
 # Environment plugin configuration
 [tool.hatch.plugins.environment]
@@ -190,7 +183,7 @@ all = ["style", "typing"]
 #------------------------------------------------------------------------------
 # Ruff (linter) configuration
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 120
 
 # Ruff lint rules configuration
@@ -242,7 +235,9 @@ ignore = [
   "PLR0911",
   "PLR0912",
   "PLR0913",
+  "PLC0415", # imports are deliberately lazy
   "PLR0915",
+  "PLR0917", # Fire commands take many options
   "PLR2004",
   "PLC0415",
   "PLW1510",
@@ -256,7 +251,7 @@ ignore = [
 "tests/*" = ["S101"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

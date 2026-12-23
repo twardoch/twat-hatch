@@ -14,7 +14,7 @@ twat-hatch init --name my-package \
   --author-name "Your Name" \
   --author-email you@example.com \
   --github-username yourusername \
-  --min-python 3,11 \
+  --min-python 3,12 \
   --license MIT
 twat-hatch create
 ```

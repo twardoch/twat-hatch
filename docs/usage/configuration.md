@@ -15,7 +15,7 @@ email = "you@example.com"
 github_username = "yourusername"
 
 [package]
-min_python = "3.11"
+min_python = "3.12"
 license = "MIT"
 development_status = "4 - Beta"
 
@@ -39,7 +39,7 @@ email = "you@example.com"
 github_username = "yourusername"
 
 [package]
-min_python = "3.11"
+min_python = "3.12"
 license = "MIT"
 development_status = "3 - Alpha"
 
@@ -69,7 +69,7 @@ vcs = true
 
 | Key                  | Type           | Description                                    |
 | -------------------- | -------------- | ---------------------------------------------- |
-| `min_python`         | str            | Minimum Python version e.g. `"3.11"`           |
+| `min_python`         | str            | Minimum Python version e.g. `"3.12"`           |
 | `max_python`         | str (optional) | Maximum Python version                         |
 | `license`            | str            | License identifier e.g. `"MIT"`                |
 | `development_status` | str            | PyPI trove classifier suffix e.g. `"4 - Beta"` |

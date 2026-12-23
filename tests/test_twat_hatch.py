@@ -1,3 +1,4 @@
+# this_file: tests/test_twat_hatch.py
 """Test suite for twat_hatch."""
 
 import tempfile
@@ -93,13 +94,13 @@ class TestConfigurationGenerator:
             name="test-package",
             author_name="Test Author",
             author_email="test@example.com",
-            min_python="3.10",
+            min_python="3.12",
             license="MIT",
         )
         assert "test-package" in config
         assert "Test Author" in config
         assert "test@example.com" in config
-        assert "3.10" in config
+        assert "3.12" in config
         assert "MIT" in config
 
 
@@ -115,7 +116,7 @@ email = "test@example.com"
 github_username = "testuser"
 
 [package]
-min_python = "3.10"
+min_python = "3.12"
 license = "MIT"
 development_status = "4 - Beta"
 
@@ -190,7 +191,7 @@ class TestIntegration:
                 name="integration-test",
                 author_name="Integration Test",
                 author_email="integration@test.com",
-                min_python="3.10",
+                min_python="3.12",
                 license="MIT",
                 use_vcs=False,
             )
@@ -206,7 +207,7 @@ class TestIntegration:
             # Test that config is properly loaded
             assert initializer.config.author_name == "Integration Test"
             assert initializer.config.author_email == "integration@test.com"
-            assert initializer.config.min_python == "3.10"
+            assert initializer.config.min_python == "3.12"
             assert initializer.config.license == "MIT"
 
     def test_plugin_configuration(self) -> None:
@@ -217,7 +218,7 @@ class TestIntegration:
             name="test-plugin",
             author_name="Plugin Author",
             author_email="plugin@example.com",
-            min_python="3.10",
+            min_python="3.12",
             license="MIT",
             plugin_host="test-host",
         )

@@ -47,10 +47,10 @@ Every template receives the following context:
 
 | Key               | Example                                         | Description                      |
 | ----------------- | ----------------------------------------------- | -------------------------------- |
-| `requires_python` | `">=3.11"`                                      | pyproject.toml `requires-python` |
-| `classifiers`     | `["Programming Language :: Python :: 3.11", …]` | Trove classifiers                |
-| `ruff_target`     | `"py311"`                                       | Ruff `target-version`            |
-| `mypy_version`    | `"3.11"`                                        | mypy `python_version`            |
+| `requires_python` | `">=3.12"`                                      | pyproject.toml `requires-python` |
+| `classifiers`     | `["Programming Language :: Python :: 3.12", …]` | Trove classifiers                |
+| `ruff_target`     | `"py312"`                                       | Ruff `target-version`            |
+| `mypy_version`    | `"3.12"`                                        | mypy `python_version`            |
 
 ## File naming conventions
 

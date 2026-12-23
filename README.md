@@ -71,7 +71,7 @@ This will create a `twat-hatch.toml` file in your current directory.
 You can also provide all configuration values as command-line options. For example:
 
 ```bash
-twat-hatch init --name "my-cool-package" --author-name "Your Name" --author-email "you@example.com" --min-python "3.10" --license "MIT"
+twat-hatch init --name "my-cool-package" --author-name "Your Name" --author-email "you@example.com" --min-python 3,12 --license "MIT"
 ```
 
 This is useful for scripting or when you already know your desired configuration.
@@ -185,7 +185,7 @@ config_str = generator.generate_config(
     author_name="AI Coder",
     author_email="ai@example.com",
     github_username="aicoder",
-    min_python="3.10",
+    min_python="3.12",
     license="BSD-3-Clause",
     use_mkdocs=True
 )
@@ -229,7 +229,7 @@ This TOML file is the heart of your project definition. It's parsed by `PackageC
   - `name`, `email`, `github_username`: Information used in `pyproject.toml` and other generated files.
 - `[package]`:
   - `min_python`: Minimum Python version (e.g., "3.8").
-  - `max_python` (optional): Maximum Python version (e.g., "3.12").
+  - `max_python` (optional): Maximum Python version (e.g., "3.13").
   - `license`: SPDX license identifier (e.g., "MIT", "Apache-2.0").
   - `development_status`: PyPI classifier for development status (e.g., "4 - Beta").
 - `[dependencies]`:
@@ -283,8 +283,8 @@ If `features.vcs` is true (default):
 
 The `PyVer` class is a utility to:
 
-- Parse Python versions from strings (e.g., "3.10") or tuples.
-- Generate `requires_python` specifiers for `pyproject.toml` (e.g., `">=3.10, <3.13"` if a max version is given).
+- Parse Python versions from strings (e.g., "3.12") or tuples.
+- Generate `requires_python` specifiers for `pyproject.toml` (e.g., `">=3.12, <3.14"` if a max version is given).
 - Produce a list of PyPI trove classifiers for supported Python versions.
 - Provide version strings suitable for `ruff` (`target-version`) and `mypy` (`python_version`).
 

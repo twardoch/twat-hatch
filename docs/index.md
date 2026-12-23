@@ -41,7 +41,7 @@ twat-hatch init \
   --author-name "Jane Smith" \
   --author-email jane@example.com \
   --github-username janesmith \
-  --min-python 3,11 \
+  --min-python 3,12 \
   --license MIT \
   --development-status "4 - Beta"
 twat-hatch create

@@ -1,16 +1,14 @@
+# this_file: src/twat_hatch/hatch.py
 """Core functionality for Python package initialization."""
 
 from __future__ import annotations
 
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib  # type: ignore[no-redef]
+import tomllib
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pydantic import BaseModel, Field
 from rich.console import Console
@@ -39,7 +37,7 @@ class TemplateEngine:
         )
         # Add filters
         self.env.filters["split"] = lambda value, delimiter: value.split(delimiter)
-        self.env.filters["strftime"] = lambda fmt_str: datetime.now(timezone.utc).strftime(fmt_str)
+        self.env.filters["strftime"] = lambda fmt_str: datetime.now(UTC).strftime(fmt_str)
 
     def render_template(self, template_path: str, context: dict[str, Any]) -> str:
         """Render a template with given context.
@@ -136,7 +134,7 @@ class PackageConfig(BaseModel):
             - ruff_target: Target version for ruff
             - mypy_version: Version for mypy config
         """
-        min_ver = PyVer.parse(self.min_python) or PyVer(3, 10)
+        min_ver = PyVer.parse(self.min_python)
         max_ver = PyVer.parse(self.max_python) if self.max_python else None
 
         if max_ver and max_ver.major != min_ver.major:
@@ -181,7 +179,8 @@ class PackageConfig(BaseModel):
         features_data = data.get("features", {})
 
         # Parse Python versions
-        min_ver = PyVer.parse(package_data.get("min_python")) or PyVer(3, 10)
+        min_ver = PyVer.parse(package_data.get("min_python"))
+        min_ver.require_supported()
         max_ver = PyVer.parse(package_data.get("max_python")) if package_data.get("max_python") else None
 
         # Combine all data into a single dict matching model structure

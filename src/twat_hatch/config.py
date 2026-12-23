@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# this_file: src/twat_hatch/config.py
 """Configuration generation and management for twat-hatch."""
 
 from __future__ import annotations
@@ -100,7 +101,7 @@ class ConfigurationGenerator:
         if not context.get("development_status"):
             context["development_status"] = "4 - Beta"
         context["use_mkdocs"] = bool(context.get("use_mkdocs", False))
-        context["use_vcs"] = bool(context.get("use_vcs", True))
+        context["use_vcs"] = context.get("use_vcs") is not False  # on unless switched off
         if "dependencies" not in context:
             context["dependencies"] = []
         if "dev_dependencies" not in context:
@@ -109,7 +110,8 @@ class ConfigurationGenerator:
             context["plugin_dependencies"] = []
 
         # Parse Python versions
-        min_ver = PyVer.parse(context.get("min_python")) or PyVer(3, 10)
+        min_ver = PyVer.parse(context.get("min_python"))
+        min_ver.require_supported()
         max_ver = PyVer.parse(context.get("max_python")) if context.get("max_python") else None
 
         # Update context with version info

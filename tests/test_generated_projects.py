@@ -1,0 +1,94 @@
+# this_file: tests/test_generated_projects.py
+"""Generated projects require Python 3.12 or newer, in every theme."""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+
+import twat_hatch
+from twat_hatch.config import ConfigurationGenerator
+from twat_hatch.hatch import PackageInitializer
+
+_OLD_PYTHON = re.compile(r"3\.(?:9|10|11)(?![0-9])|py(?:39|310|311)|3\.(?:9|10|11)\+")
+_ROLES = {
+    "package": ("package", "demo-package", None),
+    "plugin": ("plugin", "host-demo", "host"),
+    "plugin_host": ("plugin-host", "host", "host"),
+}
+
+
+@pytest.fixture(autouse=True)
+def commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    """Record instead of running git and gh: a test must never create a repository."""
+    run: list[list[str]] = []
+    monkeypatch.setattr("subprocess.run", lambda args, **_: run.append(list(args)))
+    return run
+
+
+def _generate(role: str, out_dir: Path, **kwargs: str) -> Path:
+    """Write a config for ROLE, create the project and return its directory."""
+    package_type, name, host = _ROLES[role]
+    extra = {"plugin_host": host} if host else {}
+    config = ConfigurationGenerator().generate_config(package_type, name=name, use_vcs=False, **extra, **kwargs)
+    config = config.replace('output_dir = "."', f'output_dir = "{out_dir.as_posix()}"')
+    config_path = out_dir / "twat-hatch.toml"
+    config_path.write_text(config)
+    PackageInitializer(config_path=config_path).initialize_all()
+    return out_dir / name.replace("-", "_")
+
+
+@pytest.mark.parametrize("role", list(_ROLES))
+def test_generate_when_no_version_given_then_project_needs_python_312(role: str, tmp_path: Path) -> None:
+    project = _generate(role, tmp_path)
+
+    pyproject = tomllib.loads((project / "pyproject.toml").read_text())
+    assert pyproject["project"]["requires-python"] == ">=3.12"
+    stale = [
+        f"{path.relative_to(project)}: {line.strip()}"
+        for path in project.rglob("*")
+        if path.is_file()
+        for line in path.read_text().splitlines()
+        if _OLD_PYTHON.search(line)
+    ]
+    assert not stale, "\n".join(stale)
+
+
+@pytest.mark.parametrize("version", ["3.10", "3.11"])
+def test_generate_when_python_below_312_then_fails(version: str, tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"3\.12 or newer"):
+        _generate("package", tmp_path, min_python=version)
+
+
+def test_generate_when_python_313_given_then_keeps_it(tmp_path: Path) -> None:
+    project = _generate("package", tmp_path, min_python="3.13")
+
+    pyproject = tomllib.loads((project / "pyproject.toml").read_text())
+    assert pyproject["project"]["requires-python"] == ">=3.13"
+    assert "Programming Language :: Python :: 3.13" in pyproject["project"]["classifiers"]
+
+
+def test_generate_when_vcs_disabled_then_no_git_or_github_commands(tmp_path: Path, commands: list[list[str]]) -> None:
+    _generate("package", tmp_path, github_username="someone")
+
+    assert commands == []
+
+
+def test_main_when_called_by_the_twat_host_then_runs_the_cli(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["twat hatch", "version"])
+
+    twat_hatch.main()
+
+    assert twat_hatch.__version__ in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("use_vcs", "expected"), [(None, True), (False, False), (True, True)])
+def test_generate_config_when_use_vcs_given_then_config_keeps_it(use_vcs: bool | None, expected: bool) -> None:
+    config = ConfigurationGenerator().generate_config("package", name="demo", use_vcs=use_vcs)
+
+    assert tomllib.loads(config)["features"]["vcs"] is expected

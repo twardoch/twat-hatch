@@ -12,8 +12,8 @@ fi
 
 # Check Python version
 PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
-if [[ "$(printf '%s\n' "3.10" "$PYTHON_VERSION" | sort -V | head -n1)" != "3.10" ]]; then
-    echo "❌ Error: Python 3.10 or later is required (found: $PYTHON_VERSION)"
+if [[ "$(printf '%s\n' "3.12" "$PYTHON_VERSION" | sort -V | head -n1)" != "3.12" ]]; then
+    echo "❌ Error: Python 3.12 or later is required (found: $PYTHON_VERSION)"
     exit 1
 fi
 

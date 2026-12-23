@@ -86,3 +86,14 @@ Thumbs.db
 __version__.py
 _private
 VERSION.txt
+
+# Agent debris
+/.specstory/
+/.cursor/
+/.cursorrules
+/.sisyphus/
+/.omc/
+/CLEANUP.txt
+/REPO_CONTENT.txt
+/llms.txt
+*.log

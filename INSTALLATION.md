@@ -56,7 +56,7 @@ Download the appropriate binary for your platform and place it in your PATH.
 
 ## Requirements
 
-- Python 3.10 or later
+- Python 3.12 or later
 - Git (for VCS features)
 - GitHub CLI (`gh`) - optional, for GitHub integration
 
@@ -102,7 +102,7 @@ pip install twat-hatch
 
 1. **Permission Errors**: Use `--user` flag or virtual environment
 1. **Git Not Found**: Install Git and ensure it's in PATH
-1. **Python Version**: Ensure Python 3.10+ is installed
+1. **Python Version**: Ensure Python 3.12+ is installed
 1. **Network Issues**: Check firewall/proxy settings
 
 ### Getting Help

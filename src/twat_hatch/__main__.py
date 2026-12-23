@@ -43,8 +43,8 @@ def _init(
         author_name: Author's full name.
         author_email: Author's email address.
         github_username: GitHub username.
-        min_python: Minimum Python version as 'MAJOR,MINOR' e.g. '3,10'.
-        max_python: Maximum Python version as 'MAJOR,MINOR' e.g. '3,12'.
+        min_python: Minimum Python version as 'MAJOR,MINOR' e.g. '3,12'.
+        max_python: Maximum Python version as 'MAJOR,MINOR' e.g. '3,13'.
         license_str: Package license (e.g. 'MIT').
         development_status: PyPI development status classifier.
         use_mkdocs: Whether to use MkDocs for documentation.
@@ -110,7 +110,7 @@ def _init(
             author_email = Prompt.ask("[question]Author email[/]", default="your.email@example.com", show_default=True)
             github_username = Prompt.ask("[question]GitHub username[/]", default="yourusername", show_default=True)
             min_major = IntPrompt.ask("[question]Minimum Python major version[/]", default=3, show_default=True)
-            min_minor = IntPrompt.ask("[question]Minimum Python minor version[/]", default=10, show_default=True)
+            min_minor = IntPrompt.ask("[question]Minimum Python minor version[/]", default=12, show_default=True)
             min_ver = PyVer(min_major, min_minor)
             max_ver = None
             if Confirm.ask("[question]Specify maximum Python version?[/]", default=False, show_default=True):
@@ -194,8 +194,8 @@ def _plugin_init(
         author_name: Author's full name.
         author_email: Author's email address.
         github_username: GitHub username.
-        min_python: Minimum Python version as 'MAJOR,MINOR' e.g. '3,10'.
-        max_python: Maximum Python version as 'MAJOR,MINOR' e.g. '3,12'.
+        min_python: Minimum Python version as 'MAJOR,MINOR' e.g. '3,12'.
+        max_python: Maximum Python version as 'MAJOR,MINOR' e.g. '3,13'.
         license_str: Package license (e.g. 'MIT').
         development_status: PyPI development status classifier.
         use_mkdocs: Whether to use MkDocs for documentation.
