@@ -197,7 +197,7 @@ class TestIntegration:
             )
 
             # Write config with output directory
-            config_content = config_content.replace('output_dir = "."', f'output_dir = "{output_dir}"')
+            config_content = config_content.replace('output_dir = "."', f'output_dir = "{output_dir.as_posix()}"')
             config_path.write_text(config_content)
 
             # Initialize package
