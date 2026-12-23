@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import tomllib
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -39,6 +40,36 @@ def _generate(role: str, out_dir: Path, **kwargs: str) -> Path:
     config_path.write_text(config)
     PackageInitializer(config_path=config_path).initialize_all()
     return out_dir / name.replace("-", "_")
+
+
+def test_build_preserves_cli_annotations() -> None:
+    config = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
+    build = config["tool"]["hatch"]["build"]
+    assert "minify" not in build.get("hooks", {})
+    assert "minify" not in build["targets"]["wheel"].get("hooks", {})
+    assert not any("hatch-minify" in req for req in config["build-system"]["requires"])
+
+
+def test_generated_plugin_runs_through_host(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setitem(_ROLES, "demo", ("plugin", "twat-demo", "twat"))
+    project = _generate("demo", tmp_path)
+    metadata = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+    dist = project / "src/twat_demo-1.0.dist-info"
+    dist.mkdir()
+    (dist / "METADATA").write_text("Name: twat-demo\nVersion: 1.0\n")
+    monkeypatch.syspath_prepend(str(project / "src"))
+    monkeypatch.setattr("sys.argv", ["twat demo", "version"])
+    plugin = import_module(metadata["entry-points"]["twat.plugins"]["demo"])
+    capsys.readouterr()
+    plugin.main()
+    assert "1.0" in capsys.readouterr().out
+    assert "twat>=3.0.0" in metadata["dependencies"]
+    assert metadata["scripts"]["twat-demo"] == "twat_demo.__main__:main"
+    readme = (project / "README.md").read_text()
+    assert "twat demo version" in readme
+    assert "twat-demo version" in readme
 
 
 @pytest.mark.parametrize("role", list(_ROLES))

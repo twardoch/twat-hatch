@@ -135,7 +135,7 @@ jobs:
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync --frozen --extra test --extra dev
+      - run: uv sync --extra test --extra dev
       - run: uv pip list --outdated >> "$GITHUB_STEP_SUMMARY"
       - run: uvx bandit -r src/
       - if: always()

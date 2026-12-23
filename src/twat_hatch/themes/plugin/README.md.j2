@@ -2,15 +2,16 @@
 
 {% block features %}
 - Plugin for {{ plugin_host }}
-- Modern Python packaging with PEP 621 compliance
-- Type hints and runtime type checking
-- Comprehensive test suite and documentation
-- CI/CD ready configuration
+- Standalone `{{ name }}` command
 {% endblock %}
 
 {% block usage %}
-```python
-import {{ import_name }}
-plugin = {{ import_name }}.plugin
+Print the installed plugin version.
+
+```bash
+{% if plugin_host == "twat" %}
+twat {{ plugin_import_name }} version
+{% endif %}
+{{ name }} version
 ```
-{% endblock %} 
+{% endblock %}

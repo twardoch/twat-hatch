@@ -2,7 +2,10 @@
 
 {% block dependencies %}
 dependencies = [
+    "twat>=3.0.0",
+    {% if plugin_host != "twat" %}
     "{{ plugin_host }}",
+    {% endif %}
     {% for dep in plugin_dependencies | default([]) %}
     "{{ dep }}",
     {% endfor %}
@@ -10,6 +13,8 @@ dependencies = [
 {% endblock %}
 
 {% block entry_points %}
+"{{ name }}" = "{{ import_name }}.__main__:main"
+
 [project.entry-points."{{ plugin_host }}.plugins"]
 {{ plugin_import_name }} = "{{ import_name }}"
-{% endblock %} 
+{% endblock %}

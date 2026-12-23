@@ -1,5 +1,16 @@
+# this_file: src/{{ import_name }}/__init__.py
 """{{ plugin_host }} {{ plugin_import_name }} plugin"""
 
 from importlib import metadata
 
-__version__ = metadata.version(__name__) 
+try:
+    __version__ = metadata.version(__name__)
+except metadata.PackageNotFoundError:
+    __version__ = "0+unknown"
+
+
+def main() -> None:
+    """Run the plugin from the host."""
+    from .__main__ import main as cli_main
+
+    cli_main()

@@ -12,7 +12,6 @@ requires = [
   "hatchling>=1.27.0", # Core build backend for Hatch
   "hatch-vcs>=0.4.0",  # Version Control System plugin for Hatch
   "hatch-autorun",     # Plugin for running scripts during build
-  "hatch-minify",      # Plugin for minifying files during build
   "hatch-pip-compile", # Plugin for managing dependencies with pip-compile
 ]
 build-backend = "hatchling.build" # Use Hatchling as the build backend
@@ -116,10 +115,6 @@ fallback_version = "0.1.0"
 # VCS hook configuration for version file generation
 [tool.hatch.build.hooks.vcs]
 version-file = "src/twat_hatch/__version__.py"
-
-# Build hooks configuration
-[tool.hatch.build.hooks]
-minify = {} # Minification configuration (empty for defaults)
 
 #------------------------------------------------------------------------------
 # OPTIONAL DEPENDENCIES

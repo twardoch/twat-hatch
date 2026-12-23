@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Preserve CLI annotations in wheels so options such as `--use-vcs=true` parse correctly.
+- Give generated plugins a `version` command and document how to run it through `twat` or the standalone script.
 - Check for dangling configuration aliases before generation and recheck before each write.
 - Reject colliding package directories before creating or publishing any project.
 - Read UTF-8 configurations consistently and allow standalone MkDocs generation with just a name.

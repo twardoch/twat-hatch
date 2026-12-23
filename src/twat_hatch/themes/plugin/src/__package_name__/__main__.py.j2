@@ -1,0 +1,20 @@
+# this_file: src/{{ import_name }}/__main__.py
+"""Command-line interface for {{ name }}."""
+
+from twat.common.cli import run_cli
+
+from . import __version__
+
+
+def version() -> str:
+    """Show the installed plugin version."""
+    return __version__
+
+
+def main() -> None:
+    """Run the plugin commands."""
+    run_cli({"version": version}, name="{{ name }}")
+
+
+if __name__ == "__main__":
+    main()
