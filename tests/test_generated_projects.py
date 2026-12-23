@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import tomllib
 from importlib import import_module
@@ -220,7 +221,8 @@ def test_create_refuses_config_alias_before_rendering(tmp_path: Path, alias: str
     if alias == "symlink":
         dest.symlink_to(config)
     elif alias == "dangling":
-        dest.symlink_to("../src/demo/../../config.toml")
+        # Windows cannot follow a link with slashes, and may fold ".." into an existing path.
+        dest.symlink_to("missing.toml" if os.name == "nt" else "../src/demo/../../config.toml")
         assert not dest.exists()
     elif alias != "direct":
         dest.hardlink_to(config)
