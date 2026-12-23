@@ -138,3 +138,13 @@ def test_create_when_second_commit_fails_then_neither_package_is_published(
     with pytest.raises(subprocess.CalledProcessError):
         PackageInitializer(config_path=config).initialize_all()
     assert _remote(calls) == []
+
+
+@pytest.mark.parametrize("other", ["demo-lib", "Demo_Lib"])
+def test_colliding_packages_fail_before_creation(tmp_path: Path, commands: list[list[str]], other: str) -> None:
+    config = _config(tmp_path, features="github_repo = true")
+    config.write_text(config.read_text().replace('"demo"  # Your package name', f'"first", "{other}", "demo_lib"'))
+    with pytest.raises(ValueError, match="demo_lib"):
+        PackageInitializer(config_path=config).initialize_all(overwrite=True)
+    assert list(tmp_path.iterdir()) == [config]
+    assert commands == []

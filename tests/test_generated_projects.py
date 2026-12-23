@@ -168,16 +168,21 @@ def test_reversed_versions_refused_before_config_write(tmp_path: Path) -> None:
     assert not output.exists()
 
 
-@pytest.mark.parametrize("alias", ["direct", "hardlink", "symlink", "version"])
+@pytest.mark.parametrize("alias", ["direct", "hardlink", "symlink", "version", "dangling"])
 def test_create_refuses_config_alias_before_rendering(tmp_path: Path, alias: str) -> None:
     project = tmp_path / "demo"
     dest = project / ("src/demo/__version__.py" if alias == "version" else "docs/index.md")
     dest.parent.mkdir(parents=True)
     config = dest if alias == "direct" else tmp_path / "config.toml"
+    if alias == "dangling":
+        config = project / "config.toml"
     ConfigurationGenerator().write_config("package", config, name="demo", use_vcs=False, use_mkdocs=True)
     original = config.read_bytes()
     if alias == "symlink":
         dest.symlink_to(config)
+    elif alias == "dangling":
+        dest.symlink_to("../src/demo/../../config.toml")
+        assert not dest.exists()
     elif alias != "direct":
         dest.hardlink_to(config)
 
@@ -194,3 +199,41 @@ def test_apply_theme_protects_existing_output(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         initializer.template_engine.apply_theme("default", tmp_path, {"import_name": "demo"})
     assert readme.read_text() == "mine"
+
+
+def test_apply_theme_rechecks_alias_after_render(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = tmp_path / "config.toml"
+    config.write_bytes(b"original")
+    engine = PackageInitializer().template_engine
+    render = engine.render_template
+
+    def link_during_render(template: str, context: dict[str, str]) -> str:
+        if template == "mkdocs/mkdocs.yml.j2":
+            (tmp_path / "mkdocs.yml").hardlink_to(config)
+        return render(template, context)
+
+    monkeypatch.setattr(engine, "render_template", link_during_render)
+    with pytest.raises(ValueError, match="config"):
+        engine.apply_theme(
+            "mkdocs", tmp_path, {"name": "demo", "import_name": "demo"}, overwrite=True, config_path=config
+        )
+    assert config.read_bytes() == b"original"
+
+
+def test_config_round_trips_utf8_with_legacy_locale(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config = tmp_path / "config.toml"
+    ConfigurationGenerator().write_config("package", config, name="demo", author_name="René")
+    read_text = Path.read_text
+
+    def legacy_read(path: Path, encoding: str | None = None) -> str:
+        return read_text(path, encoding=encoding or "cp1252")
+
+    monkeypatch.setattr(Path, "read_text", legacy_read)
+    loaded = PackageInitializer(config_path=config).config
+    assert loaded and loaded.author_name == "René"
+
+
+def test_apply_mkdocs_with_name_only(tmp_path: Path) -> None:
+    PackageInitializer().template_engine.apply_theme("mkdocs", tmp_path, {"name": "demo"})
+    assert "site_name: demo" in (tmp_path / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "# demo" in (tmp_path / "docs/index.md").read_text(encoding="utf-8")

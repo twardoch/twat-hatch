@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Check for dangling configuration aliases before generation and recheck before each write.
+- Reject colliding package directories before creating or publishing any project.
+- Read UTF-8 configurations consistently and allow standalone MkDocs generation with just a name.
 - Protect existing files and refuse generated destinations that alias the input configuration.
 - Honour explicit false publication settings, wait for all local commits before publishing
   and report Git and GitHub failures.

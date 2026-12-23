@@ -3,20 +3,27 @@
 
 from __future__ import annotations
 
-import os
 import subprocess
 from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any
 
 import tomllib
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from pydantic import BaseModel, Field
 from rich.console import Console
 
 from twat_hatch.utils import PyVer
 
 console = Console()
+
+
+def _check_config_alias(output: Path, config: Path | None) -> None:
+    if config and (
+        output.resolve(strict=False) == config.resolve(strict=False) or (output.exists() and output.samefile(config))
+    ):
+        msg = f"Output {output} is the input configuration"
+        raise ValueError(msg)
 
 
 class TemplateEngine:
@@ -54,9 +61,11 @@ class TemplateEngine:
             jinja2.TemplateNotFound: If template doesn't exist
         """
         template = self.env.get_template(template_path)
+        if "import_name" not in context:
+            context = {**context, "import_name": StrictUndefined(name="import_name")}
         return template.render(**context)
 
-    def _theme_files(self, theme_name: str, import_name: str) -> dict[Path, str]:
+    def _theme_files(self, theme_name: str, context: dict[str, Any]) -> dict[Path, str]:
         """Map relative outputs to their source templates."""
         files = {}
         theme_dir = Path(self.loader.searchpath[0]) / theme_name
@@ -74,7 +83,7 @@ class TemplateEngine:
                     parts[i] = part.replace("hidden.", ".")
                 # Handle __package_name__ template in both files and directories
                 elif "__package_name__" in part:
-                    parts[i] = part.replace("__package_name__", import_name)
+                    parts[i] = part.replace("__package_name__", context["import_name"])
             rel_path = Path(*parts)
 
             files[rel_path.with_suffix("")] = template_file.relative_to(self.loader.searchpath[0]).as_posix()
@@ -92,21 +101,19 @@ class TemplateEngine:
         """Resolve theme overrides and check every destination before rendering."""
         files = {}
         for theme in [theme_name] if isinstance(theme_name, str) else theme_name:
-            files.update(self._theme_files(theme, context["import_name"]))
+            files.update(self._theme_files(theme, context))
 
         for relative in files:
             output_path = target_dir / relative
-            if output_path.exists():
-                if config_path and os.path.samefile(output_path, config_path):
-                    msg = f"Output {output_path} is the input configuration"
-                    raise ValueError(msg)
-                if overwrite is not True:
-                    raise FileExistsError(output_path)
+            _check_config_alias(output_path, config_path)
+            if output_path.exists() and overwrite is not True:
+                raise FileExistsError(output_path)
 
         for relative, template in files.items():
             output_path = target_dir / relative
             content = self.render_template(template, context)
             output_path.parent.mkdir(parents=True, exist_ok=True)
+            _check_config_alias(output_path, config_path)
             with output_path.open("w" if overwrite is True else "x", encoding="utf-8") as stream:
                 stream.write(content)
             console.print(f"Created: [cyan]{output_path}[/]")
@@ -189,7 +196,8 @@ class PackageConfig(BaseModel):
             msg = f"Missing config file: {config_file}"
             raise FileNotFoundError(msg)
 
-        data = tomllib.loads(config_file.read_text())
+        with config_file.open("rb") as stream:
+            data = tomllib.load(stream)
 
         # Extract sections
         project_data = data.get("project", {})
@@ -348,6 +356,7 @@ class PackageInitializer:
         """
         version_file = pkg_path / "src" / import_name / "__version__.py"
         version_file.parent.mkdir(parents=True, exist_ok=True)
+        _check_config_alias(version_file, self.config_path)
         version_file.touch()
         console.print(f"[green]Created version file: {version_file}[/]")
 
@@ -420,6 +429,16 @@ class PackageInitializer:
             msg = "A GitHub repository needs vcs = true: there is nothing to push without Git"
             raise ValueError(msg)
 
+        destinations: dict[str, str] = {}
+        for name in names:
+            destination = (self.out_dir / self._convert_name(name)).resolve(strict=False)
+            # Catch case-only collisions even before directories exist on case-insensitive volumes.
+            key = str(destination).casefold()
+            if key in destinations:
+                msg = f"Packages {destinations[key]} and {name} share directory {destination}"
+                raise ValueError(msg)
+            destinations[key] = name
+
         # Finish every local commit before publishing any package.
         for name in names:
             self._initialize_local(name, overwrite=overwrite)
@@ -438,9 +457,7 @@ class PackageInitializer:
             raise FileExistsError(msg)
 
         version_file = pkg_path / "src" / import_name / "__version__.py"
-        if self.config_path and version_file.exists() and os.path.samefile(version_file, self.config_path):
-            msg = f"Output {version_file} is the input configuration"
-            raise ValueError(msg)
+        _check_config_alias(version_file, self.config_path)
 
         role = "package"
         if host := context.get("plugin_host"):
@@ -485,7 +502,5 @@ class PackageInitializer:
             raise ValueError(msg)
 
         host = self.config.plugin_host
-        names = [name for name in self.config.packages if name != host]
-        if host and host in self.config.packages:
-            names.insert(0, host)
+        names = sorted(self.config.packages, key=lambda name: name != host)
         self._initialize_packages(names, overwrite=overwrite)
